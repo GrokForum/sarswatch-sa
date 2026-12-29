@@ -1,4 +1,4 @@
-account_handle,user_id,display_name,account_type,verified_date
+account_handle,user_id,display_name,account_type,identity_checked_date
 sarstax,2734194244,SA Revenue Service,official,2026-12-29
 Treasury_RSA,1643541745064443906,National Treasury RSA,official,2026-12-29
 TaxOmbud,3313343361,Tax Ombud SA,official,2026-12-29

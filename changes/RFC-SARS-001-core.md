@@ -14,7 +14,7 @@ Add the pinned public aggregate data files, fail-closed validation gates, change
 - `data/sars_releases.csv` — 55 official SARS media releases categorised from the primary SARS listing.
 - `data/ombud_stats.csv` — Office of the Tax Ombud 2025/26 and 2024/25 reported annual figures.
 - `data/nugent_tracker.csv` — 27 Nugent Commission recommendations tracked with Commission finding labels and unknown status where no item-level public source is verified.
-- `data/x_allowlist.csv` — 15 verified active official and media-outlet X accounts (Fin24 and News24 excluded).
+- `data/x_allowlist.csv` — 15 allowlisted, identity-checked accounts (Fin24 and News24 excluded).
 - `templates/watch-privacy-shared-pre-go.html` — pinned shared Watch network privacy notice block.
 - `src/sarswatch/gates.py` — seven fail-closed validation gates, Standard vs Normal Change classifier, and X rate-limit handler.
 - `src/sarswatch/build_site.py` — deterministic static HTML generator enforcing the Watch network header, footer, noindex, DRAFT banner, GoatCounter pixel, CSP, and shared privacy block.

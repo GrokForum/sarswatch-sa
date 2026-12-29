@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import argparse
 import collections
+import csv
+import datetime
+import json
 import hashlib
 import html
 import shutil
@@ -77,12 +80,45 @@ def status_badge(status: str) -> str:
     return f'<span class="label">{esc(label)}</span>'
 
 
+def check_shell(text: str, path: str, updated: str | None = None) -> list[str]:
+    """Check the shared header, footer, draft notices and counter on a rendered page."""
+    errors = []
+    required = [
+        '<meta name="robots" content="noindex, nofollow">',
+        """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' https://grokforum.goatcounter.com; base-uri 'none'; form-action 'none'">""",
+        '<a class="skip" href="#main">Skip to content</a>',
+        '<div class="draft" role="note"><p><strong>DRAFT.</strong> This site is an unfinished draft and is not published. It is not indexed. Every fact carries a source and a label.</p></div>',
+        f'<header><p class="brand"><a href="/">{SITE_NAME}</a></p>',
+        '<a href="https://watch.grokforum.site/" rel="noopener noreferrer">Part of the Watch network — watch.grokforum.site</a>',
+        "<p>Software: AGPL-3.0. Data and text: CC BY-SA 4.0.</p>",
+        '<p><abbr title="Errors and omissions excepted">E&amp;OE</abbr>. Findings are subject to the source data. Our methodology is published on the <a href="/method/">Method</a> page. Report errors to <a href="mailto:privacy@grokforum.site">privacy@grokforum.site</a>; confirmed errors will be retracted.</p>',
+    ]
+    for item in required:
+        if item not in text:
+            errors.append(f"Shell: missing {item}")
+    head = text.split("</head>", 1)[0]
+    if '<meta name="robots" content="noindex, nofollow">' not in head:
+        errors.append("Shell: noindex is not in the document head")
+    pixel = f'<img src="https://grokforum.goatcounter.com/count?p=/{SITE_SLUG}{path}" alt="" width="1" height="1">'
+    if text.count(pixel) != 1 or text.count("https://grokforum.goatcounter.com/count?") != 1:
+        errors.append("Shell: expected exactly one counter image for this page")
+    if updated is not None and text.count(health_line(updated)) != 1:
+        errors.append("Shell: missing data update time")
+    return errors
+
+
+def health_line(updated: str) -> str:
+    shown = updated[:10] + " " + updated[11:16]
+    return f'<p class="meta">Sources last retrieved: <time datetime="{esc(updated)}">{esc(shown)} SAST</time>.</p>'
+
+
 def render_page(
     *,
     path: str,
     title: str,
     description: str,
     body_html: str,
+    updated: str | None = None,
 ) -> str:
     nav_links = []
     for href, label in NAV_ITEMS:
@@ -111,7 +147,7 @@ def render_page(
         '<div class="draft" role="note"><p><strong>DRAFT.</strong> This site is an unfinished draft and is not published. It is not indexed. Every fact carries a source and a label.</p></div>\n'
         f'<header><p class="brand"><a href="/">{SITE_NAME}</a></p>\n'
         f'<nav aria-label="Site"><ul>{"".join(nav_links)}</ul></nav></header>\n'
-        f'<main id="main">\n{body_html}\n</main>\n'
+        f'<main id="main">\n{body_html}\n{health_line(updated) if updated else ""}\n</main>\n'
         "<footer>\n"
         '<p>Status labels: Actual, Estimate, Reported status, Not published, Commission finding (not a court finding), Tax Ombud systemic recommendation (not legally binding) (<a href="/method/">Method</a>). <a href="/privacy/">Privacy notice</a>.</p>\n'
         '<p><a href="https://watch.grokforum.site/" rel="noopener noreferrer">Part of the Watch network — watch.grokforum.site</a></p>\n'
@@ -157,7 +193,85 @@ def render_metrics_table(
     )
 
 
+DATA_FILES = {
+    "metrics.csv", "nugent_tracker.csv", "ombud_stats.csv", "pit_bands.csv",
+    "sars_releases.csv", "sources_manifest.json", "x_allowlist.csv",
+}
+
+
+def check_data_files(data_dir: Path) -> list[str]:
+    """Check every stored data field and reject malformed or unexpected data files."""
+    errors: list[str] = []
+    present = {p.name for p in data_dir.iterdir()}
+    if present != DATA_FILES:
+        errors.append("Data: missing or unexpected data files")
+    fields: list[tuple[str, str, str]] = []
+
+    def walk_json(name: str, value: Any, key: str = "") -> None:
+        if isinstance(value, dict):
+            for k, v in value.items():
+                fields.append((name, "header", str(k)))
+                walk_json(name, v, str(k))
+        elif isinstance(value, list):
+            for v in value:
+                walk_json(name, v, key)
+        elif value is not None:
+            fields.append((name, key, str(value)))
+
+    for name in sorted(present & DATA_FILES):
+        path = data_dir / name
+        if path.is_symlink():
+            errors.append(f"Data: symbolic link {name}")
+            continue
+        if name.endswith(".json"):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            rows = data.get("sources") if isinstance(data, dict) else None
+            if not isinstance(rows, list) or not rows:
+                raise ValueError(f"Data: {name} has no sources")
+            ids = [row.get("id") for row in rows]
+            if not all(ids) or len(ids) != len(set(ids)):
+                raise ValueError(f"Data: {name} has missing or duplicate source identifiers")
+            walk_json(name, data)
+        else:
+            with path.open(encoding="utf-8", newline="") as f:
+                rows = list(csv.reader(f))
+            if len(rows) < 2 or not rows[0]:
+                raise ValueError(f"Data: {name} is empty")
+            header = rows[0]
+            if len(header) != len(set(header)) or not all(header):
+                raise ValueError(f"Data: {name} has invalid column names")
+            fields.extend((name, "header", h) for h in header)
+            for number, row in enumerate(rows[1:], start=2):
+                if len(row) != len(header):
+                    raise ValueError(f"Data: {name} row {number} does not match its columns")
+                fields.extend((name, h, v) for h, v in zip(header, row))
+
+    for name, column, value in fields:
+        found = gate1_privacy(value) + gate3_neutrality_and_labels(value) + gate7_public_and_secrets(value)
+        if name == "x_allowlist.csv" and column == "user_id":
+            # Public X account identifiers are numeric and are not taxpayer references.
+            if not value.isascii() or not value.isdigit():
+                found.append("Data: X account identifier must be numeric")
+        else:
+            found += gate2_taa_confidentiality(text=value)
+        errors.extend(f"{name} ({column}): {e}" for e in found)
+    return errors
+
+
 def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
+    resolved_repo = repo_root.resolve()
+    resolved_out = out_dir.resolve()
+    if out_dir.is_symlink() or resolved_out == resolved_repo or resolved_out in resolved_repo.parents:
+        raise ValueError("Output directory must not replace the repository or a parent directory")
+    if resolved_repo in resolved_out.parents:
+        first = resolved_out.relative_to(resolved_repo).parts[0]
+        if first != "build-out":
+            raise ValueError("Output directory inside the repository must be build-out")
+
+    data_errors = check_data_files(repo_root / "data")
+    if data_errors:
+        raise ValueError("Build blocked by validation gates:" + chr(10) + chr(10).join(data_errors))
+
     data_dir = repo_root / "data"
     templates_dir = repo_root / "templates"
 
@@ -287,7 +401,8 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
     )
     headlines_body = (
         "<h1>Official SARS media releases and headline framing</h1>\n"
-        "<p>Headline counts measure media framing, not SARS conduct. This page separates (1) direct counts of SARS's own published media releases from (2) public media headline posts on X from verified allowlisted accounts.</p>\n"
+        "<p>Headline counts measure media framing, not SARS conduct. This page separates (1) direct counts of SARS's own published media releases from (2) public media headline posts on X from allowlisted, identity-checked accounts.</p>\n\n"
+        '<p>For comparisons of media coverage, see <a href="https://mediawatch.grokforum.site/" rel="noopener noreferrer">MediaWatch SA</a>.</p>\n'
         + render_metrics_table(by_pillar["headlines"], manifest, "Media release and headline indicators")
         + "\n<h2>Official SARS media releases (listing page 1, checked 2026-12-29)</h2>\n"
         "<table><caption>Category breakdown of 55 official SARS media releases</caption>"
@@ -298,7 +413,7 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         f"<tbody>{sample_trs}</tbody></table>\n"
         "<h2>X warning-headline register</h2>\n"
         "<p>No automated X collection is active and no X posts are currently published on this draft page. When enabled, the register will record a short verbatim headline quote, account attribution, date, and direct link to the X post only, re-checked weekly for deletion or account protection. Outlet websites are never fetched or scraped, and no downloadable dataset of post text is published.</p>\n"
-        f"<h3>Verified allowlisted accounts ({len(x_allowlist)})</h3>\n"
+        f"<h3>Allowlisted, identity-checked accounts ({len(x_allowlist)})</h3>\n"
         f"<ul>{allow_list_items}</ul>\n"
     )
 
@@ -388,7 +503,7 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         '<li><a href="https://www.taxombud.gov.za/" rel="noopener noreferrer">Office of the Tax Ombud</a> — annual reports (including Parliament/PMG mirrors) and systemic investigation notices.</li>\n'
         '<li><a href="https://pmg.org.za/" rel="noopener noreferrer">Parliamentary Monitoring Group (PMG)</a> — official Parliamentary questions and Minister of Finance replies (PMG-authored summaries credited under CC BY 3.0 ZA).</li>\n'
         '<li><a href="https://www.thepresidency.gov.za/" rel="noopener noreferrer">The Presidency</a> — Nugent Commission Final Report (11 December 2018).</li>\n'
-        "<li>Public X posts from verified allowlisted media outlet and official accounts, when headline collection is enabled under X's terms. Outlet websites are never fetched or scraped.</li>\n"
+        "<li>Public X posts from allowlisted, identity-checked accounts (media outlets and official accounts), when headline collection is enabled under X's terms. Outlet websites are never fetched or scraped.</li>\n"
         "</ul>\n\n"
         "<h3>What this site publishes and holds</h3>\n"
         "<p>This site publishes aggregate tax, enforcement and governance figures from official records. It does not solicit, store or publish individual taxpayer assessments, returns, statements or leaked datasets. Any private taxpayer record sent to this project is kept out of site data and routed for deletion.</p>\n"
@@ -430,6 +545,46 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         ("/corrections/", "Corrections", "How to report an error on SARS Watch SA or contact the Office of the Tax Ombud.", corrections_body),
     ]
 
+    not_found_body = (
+        "<h1>Page not found</h1>\n"
+        '<p>There is no page at this address. Go to the <a href="/">Home</a> page or use the navigation above.</p>'
+    )
+    pages.append(("/404/", "Page not found", "The requested page was not found on SARS Watch SA.", not_found_body))
+
+    if not manifest:
+        raise ValueError("No source records found")
+    latest = None
+    for source in manifest.values():
+        stamp = datetime.datetime.fromisoformat(source["fetched_at_sast"])
+        if stamp.tzinfo is None:
+            raise ValueError("Source retrieval time has no time zone")
+        if latest is None or stamp > latest:
+            latest = stamp
+    sast = datetime.timezone(datetime.timedelta(hours=2))
+    updated = latest.astimezone(sast).isoformat()
+
+    # Validate every page before replacing the previous build.
+    rendered_pages = {}
+    for page_path, title, desc, body in pages:
+        rendered = render_page(path=page_path, title=title, description=desc, body_html=body, updated=updated)
+        page_errors = (
+            gate1_privacy(rendered)
+            + gate2_taa_confidentiality(text=rendered)
+            + gate3_neutrality_and_labels(rendered)
+            + gate4_quotes_and_x_register(html_text=rendered)
+            + gate7_public_and_secrets(rendered)
+            + check_shell(rendered, page_path, updated)
+        )
+        if page_errors:
+            raise ValueError(f"Page {page_path} failed output gates: {page_errors}")
+        if page_path == "/":
+            relative = "index.html"
+        elif page_path == "/404/":
+            relative = "404.html"
+        else:
+            relative = page_path.strip("/") + "/index.html"
+        rendered_pages[relative] = rendered
+
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
@@ -438,18 +593,8 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
     (out_dir / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
 
     written: list[Path] = [out_dir / "assets" / "site.css", out_dir / "robots.txt"]
-    for page_path, title, desc, body in pages:
-        rendered = render_page(path=page_path, title=title, description=desc, body_html=body)
-        page_errors = (
-            gate1_privacy(rendered)
-            + gate2_taa_confidentiality(text=rendered)
-            + gate3_neutrality_and_labels(rendered)
-            + gate4_quotes_and_x_register(html_text=rendered)
-            + gate7_public_and_secrets(rendered)
-        )
-        if page_errors:
-            raise ValueError(f"Page {page_path} failed output gates: {page_errors}")
-        dest = out_dir / ("index.html" if page_path == "/" else page_path.strip("/") + "/index.html")
+    for relative, rendered in rendered_pages.items():
+        dest = out_dir / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(rendered, encoding="utf-8")
         written.append(dest)

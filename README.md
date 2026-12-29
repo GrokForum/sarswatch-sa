@@ -19,3 +19,4 @@ PYTHONPATH=src python3 -m sarswatch.build_site --out build-out
 
 - Software: [AGPL-3.0](LICENSE).
 - Data and text: [CC BY-SA 4.0](LICENSE-DATA). Third-party material and quotations remain under their own terms.
+- Separate licences for closed or proprietary use: [COMMERCIAL.md](COMMERCIAL.md).

@@ -284,12 +284,12 @@ class BuildAndStyleTests(unittest.TestCase):
             build_site(REPO_ROOT, out)
             self.assertEqual((out / "robots.txt").read_text(), "User-agent: *\nDisallow: /\n")
             html_files = sorted(out.rglob("*.html"))
-            self.assertEqual(len(html_files), 9)
+            self.assertEqual(len(html_files), 10)
 
             for page in html_files:
                 text = page.read_text(encoding="utf-8")
                 rel = page.relative_to(out).as_posix()
-                expected_path = "/" if rel == "index.html" else "/" + rel.removesuffix("index.html")
+                expected_path = "/404/" if rel == "404.html" else "/" if rel == "index.html" else "/" + rel.removesuffix("index.html")
                 with self.subTest(page=rel):
                     self.assertIn('<meta name="robots" content="noindex, nofollow">', text)
                     self.assertIn("img-src 'self' https://grokforum.goatcounter.com", text)
