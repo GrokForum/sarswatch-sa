@@ -453,9 +453,8 @@ def gate6_sources_and_paused_outlets(
 
 
 GENERIC_INTERNAL_TERMS = (
-    "site bot", "reviewer "+"a", "reviewer "+"b", "review bot", "assistant bot",
-    "orchestrator bot", "internal "+"review", "internal "+"note", "review "+"comment",
-    "agent "+"instruction", "owner "+"override", "approval "+"pending", "pending "+"approval",
+    "bot account", "automated assistant", "private correspondence",
+    "unpublished discussion", "restricted discussion",
 )
 
 
