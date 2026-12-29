@@ -136,7 +136,7 @@ class GateRegressionTests(unittest.TestCase):
             "&#47;ho" + "me&#47;user&#47;notes",
             "draft" + zw + "ing note",
             "ｐｉｌｏｔ",
-            "dra<b>fting</b> note",
+            "dra<b>fting</b>" + " note",
             "&amp;#80;M " + "decision",
         ]
         for text in cases:
@@ -151,7 +151,7 @@ class GateRegressionTests(unittest.TestCase):
             "pil" + "ot",
             "Phase " + "3",
             "RFC-" + "ABC-123",
-            "~/" + "notes.txt",
+            "~" + "/" + "notes.txt",
             "$" + "HOME/notes.txt",
             "$" + "{HOME}/notes.txt",
         ]

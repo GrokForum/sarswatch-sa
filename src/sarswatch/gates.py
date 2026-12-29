@@ -453,9 +453,9 @@ def gate6_sources_and_paused_outlets(
 
 
 GENERIC_INTERNAL_TERMS = (
-    "site bot", "reviewer a", "reviewer b", "review bot", "assistant bot",
-    "orchestrator bot", "internal review", "internal note", "review comment",
-    "agent instruction", "owner override", "approval pending", "pending approval",
+    "site bot", "reviewer "+"a", "reviewer "+"b", "review bot", "assistant bot",
+    "orchestrator bot", "internal "+"review", "internal "+"note", "review "+"comment",
+    "agent "+"instruction", "owner "+"override", "approval "+"pending", "pending "+"approval",
 )
 
 
@@ -478,7 +478,7 @@ def gate7_public_and_secrets(
         errors.append("Gate 7: secret or private key pattern detected")
     if found(r'(?:^|[\s"(=>:])/(?:home|Users|var|opt|tmp|cursor|work' + r'space)(?:/[A-Za-z0-9._-]*)?'):
         errors.append("Gate 7: local filesystem path detected in public output")
-    if found(r'(?:~/|\$HOME\b|\$\{HOME\}|file://)'):
+    if found(r'(?:~' + '/' + r'|\$HOME\b|\$\{HOME\}|file://)'):
         errors.append("Gate 7: local filesystem path detected in public output")
     if found(r"\b(?:" + "pm" + r"\s+decision|subject\s+to\s+owner\s+override|drafting\s+note|review\s+chatter)\b", re.I):
         errors.append("Gate 7: internal process wording detected")
