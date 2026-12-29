@@ -178,7 +178,7 @@ class SiteShellTests(unittest.TestCase):
         pattern = re.compile(r"verified[_ -]+(?:allowlisted|active|official|media|accounts?|date)|allowlisted[_ -]+verified|verified_date", re.I)
         for rel, text in self.pages.items():
             self.assertIsNone(pattern.search(text), rel)
-        self.assertIn("Allowlisted, identity-checked accounts", self.pages["headlines/index.html"])
+        self.assertIn("Accounts selected for this register", self.pages["headlines/index.html"])
 
     def test_privacy_disclosure_matches_counter(self):
         privacy = self.pages["privacy/index.html"]

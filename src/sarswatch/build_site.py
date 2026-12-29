@@ -7,6 +7,7 @@ import collections
 import csv
 import datetime
 import json
+import re
 import hashlib
 import html
 import shutil
@@ -76,6 +77,8 @@ def status_badge(status: str) -> str:
         "estimate": "Estimate",
         "reported status": "Reported status",
         "not published": "Not published",
+        "not available": "Not available",
+        "no figures yet": "No figures yet",
     }.get(text.lower(), text.title() or "Not published")
     return f'<span class="label">{esc(label)}</span>'
 
@@ -160,6 +163,35 @@ def render_page(
     )
 
 
+DISCLAIMER_HTML = '<p>SARS Watch publishes figures released by SARS, National Treasury, Parliament, the Office of the Tax Ombud and the courts, each with its source, period and date checked. Figures are shown side by side for comparison. They measure different things over different periods, and some are estimates. Placing them together does not suggest any finding about SARS or any person. SARS Watch does not accuse SARS or any person of unlawful conduct or improper motive. Headlines from posts on X are quoted as published by their authors and show how issues were reported. They are not findings of fact.</p>\n<p>Individual taxpayers are never named unless convicted by a court or named in a public court judgment that itself names them.</p>\n'
+
+SOURCE_NAMES = {
+    "sars_2026_revenue": "SARS revenue media release, 1 April 2026",
+    "sars_2026_taxstats_release": "National Treasury and SARS Tax Statistics statement, 18 December 2026",
+    "treasury_budget_2026_ch4": "National Treasury Budget Review 2026, Chapter 4",
+    "pmg_nw4740": "Minister of Finance reply NW4740, 7 September 2026",
+    "pmg_nw1165": "Minister of Finance reply NW1165, 31 March 2026",
+    "sars_track_and_trace": "SARS Track and Trace media release, 10 December 2026",
+    "sars_annual_reports_index": "SARS annual reports",
+    "sars_media_releases": "SARS media releases",
+    "presidency_nugent_report": "Nugent Commission Final Report, 11 December 2018",
+    "pmg_oto_ar_2025_26": "Office of the Tax Ombud Annual Report 2025/26",
+    "oto_systemic_issues": "Office of the Tax Ombud systemic issues",
+    "sars_2026_taxstats_main": "National Treasury and SARS, 2026 Tax Statistics, 18 December 2026"
+}
+
+
+def source_link(manifest: dict[str, dict[str, Any]], source_id: str, label: str) -> str:
+    return f'<a href="{esc(manifest[source_id]["url"])}" rel="noopener noreferrer">{esc(label)}</a>'
+
+
+def publication_date(value: str) -> str:
+    date = datetime.date.fromisoformat(value)
+    months = ("January", "February", "March", "April", "May", "June",
+              "July", "August", "September", "October", "November", "December")
+    return f"{date.day} {months[date.month - 1]} {date.year}"
+
+
 def render_metrics_table(
     rows: list[dict[str, str]],
     manifest: dict[str, dict[str, Any]],
@@ -167,18 +199,37 @@ def render_metrics_table(
 ) -> str:
     trs = []
     for r in rows:
-        val = (r["value"] or "").strip() or "Not published by SARS/Treasury"
-        period = (r["period"] or "").strip() or "Not published"
-        src = manifest[r["source_id"]]
+        status = r["value_status"].strip().lower()
+        val = (r["value"] or "").strip()
+        period = (r["period"] or "").strip()
+        if not val:
+            if status == "not published":
+                val = "Not published by SARS/Treasury"
+            elif status == "not available":
+                val = "Not available when checked"
+            elif status == "no figures yet" and r["metric_id"] == "hl_x_headline_register":
+                val = "No posts collected"
+            else:
+                raise ValueError(f"Blank figure without a valid status: {r['metric_id']}")
+        if not period:
+            period = "Not published" if status == "not published" else "Not available"
+        if r["metric_id"] == "hl_x_headline_register" and status == "no figures yet":
+            source = f'<td>{esc(r["source_name"])}</td>'
+        else:
+            links = source_link(manifest, r["source_id"], r["source_name"])
+            if r["metric_id"] == "gv_nugent_status":
+                links += " and " + source_link(manifest, "presidency_nugent_report", "Nugent Commission Final Report (11 December 2018)")
+            elif r["metric_id"] == "gv_oto_systemic":
+                links += " and " + source_link(manifest, "pmg_oto_ar_2025_26", "Office of the Tax Ombud Annual Report 2025/26, via PMG")
+            source = f'<td>{links} <br><span class="meta">Checked {esc(r["date_checked"])}</span></td>'
         trs.append(
             "<tr>"
             f'<td><strong>{esc(r["metric_name"])}</strong><br><span class="meta">{esc(r["notes"])}</span></td>'
             f"<td>{esc(val)}</td>"
             f"<td>{esc(period)}</td>"
             f"<td>{status_badge(r['value_status'])}</td>"
-            f'<td><a href="{esc(src["url"])}" rel="noopener noreferrer">{esc(r["source_name"])}</a> '
-            f'<br><span class="meta">Checked {esc(r["date_checked"])}</span></td>'
-            "</tr>"
+            + source
+            + "</tr>"
         )
     return (
         f"<table><caption>{esc(caption)}</caption>"
@@ -310,16 +361,18 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         by_pillar[r["pillar"]].append(r)
 
     home_cards = [
-        ("Net tax revenue (2025/26)", by_id["tb_net_revenue"]["value"], "Actual · SARS, 1 April 2026"),
-        ("PIT above R1 million", by_id["tb_pit_above_1m"]["value"], "Estimate · Budget Review 2026, Table 4.5 (2026/27)"),
-        ("Large-company CIT share", by_id["tb_cit_concentration"]["value"], "Actual · 2026 Tax Statistics (2024 tax year)"),
-        ("Compliance programme", by_id["en_compliance_revenue"]["value"], "Actual · 2026 Tax Statistics (2025/26)"),
-        ("Illicit-economy loss", by_id["en_illicit_estimate"]["value"], "Estimate · SARS, 1 April 2026"),
-        ("Tax Ombud contacts", by_id["gv_oto_contacts"]["value"], "Actual · Office of the Tax Ombud 2025/26"),
+        ('Net tax revenue (2025/26)', 'tb_net_revenue', 'Actual ·', 'sars_2026_revenue', 'SARS Media Release, 1 April 2026', ''),
+        ('PIT above R1 million', 'tb_pit_above_1m', 'Estimate ·', 'treasury_budget_2026_ch4', 'National Treasury Budget Review 2026, February 2026, Table 4.5', ' (2026/27)'),
+        ('Large-company CIT share', 'tb_cit_concentration', 'Actual ·', 'sars_2026_taxstats_release', 'National Treasury and SARS, 2026 Tax Statistics, 18 December 2026', ' (2024 tax year)'),
+        ('Compliance programme', 'en_compliance_revenue', 'Actual ·', 'sars_2026_taxstats_release', 'National Treasury and SARS, 2026 Tax Statistics, 18 December 2026', ' (2025/26)'),
+        ('Illicit-economy loss', 'en_illicit_estimate', 'SARS estimate ·', 'sars_2026_revenue', 'SARS Media Release, 1 April 2026', ''),
+        ('Tax Ombud contacts', 'gv_oto_contacts', 'Actual ·', 'pmg_oto_ar_2025_26', 'Office of the Tax Ombud Annual Report 2025/26, via PMG', ''),
     ]
     cards_html = "".join(
-        f'<div class="card"><h2>{esc(t)}</h2><p class="val">{esc(v)}</p><p class="meta">{esc(m)}</p></div>'
-        for t, v, m in home_cards
+        f'<div class="card"><h2>{esc(t)}</h2><p class="val">{esc(by_id[mid]["value"])}</p>'
+        f'<p class="meta">{esc(prefix)} {source_link(manifest, sid, label)}{esc(suffix)} '
+        f'Checked {esc(by_id[mid]["date_checked"])}</p></div>'
+        for t, mid, prefix, sid, label, suffix in home_cards
     )
     home_body = (
         f"<h1>{SITE_NAME}</h1>\n"
@@ -354,7 +407,7 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         "<p>Published figures from the 19th Annual 2026 Tax Statistics (18 December 2026) and National Treasury Budget Review 2026, Chapter 4. Taxpayers with taxable income above R1 million were an estimated 7.7% of assessed taxpayers and an estimated 49.9% of PIT (Budget Review 2026, Table 4.5, 2026/27 estimate).</p>\n"
         + render_metrics_table(by_pillar["tax_base"], manifest, "Tax base indicators (PIT, CIT and VAT)")
         + "\n<h2>Personal Income Tax brackets (Budget Review 2026, Table 4.5)</h2>\n"
-        f'<p class="meta">Period: 2026/27 estimate ({status_badge("estimate")}). Source: <a href="{esc(ch4_url)}" rel="noopener noreferrer">National Treasury Budget Review 2026, Chapter 4, Table 4.5</a>.</p>\n'
+        f'<p class="meta">Period: 2026/27 estimate ({status_badge("estimate")}). Source: <a href="{esc(ch4_url)}" rel="noopener noreferrer">National Treasury Budget Review 2026 (February 2026), Chapter 4, Table 4.5</a>.</p>\n'
         "<table><caption>Estimates of individuals and taxable income, 2026/27</caption>"
         "<thead><tr>"
         '<th scope="col">Taxable bracket</th>'
@@ -369,7 +422,7 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
 
     enforcement_body = (
         "<h1>Enforcement, the illicit economy and the informal economy</h1>\n"
-        "<p>Official SARS compliance outcomes, illicit-economy estimates, and Parliamentary replies on informal-economy registration and customs enforcement. Where SARS or National Treasury has not published a standalone breakdown, the cell is left as Not published by SARS/Treasury rather than estimated.</p>\n"
+        "<p>Official SARS compliance outcomes, illicit-economy estimates, and Parliamentary replies on informal-economy registration and customs enforcement. Where a figure is missing, the table distinguishes figures that were not published from figures that were not available. Missing figures are not estimated.</p>\n"
         + render_metrics_table(by_pillar["enforcement"], manifest, "Enforcement and illicit/informal economy indicators")
         + "\n<h2>Notes on Parliamentary replies</h2>\n"
         "<ul>\n"
@@ -391,7 +444,8 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         for k in ["enforcement_customs", "revenue_statistics", "filing_compliance", "institutional_other"]
     )
     sample_trs = "".join(
-        f'<tr><td><a href="{esc(r["url"])}" rel="noopener noreferrer">{esc(r["title"])}</a></td>'
+        f'<tr><td><a href="{esc(r["url"])}" rel="noopener noreferrer">{esc(r["title"])}</a>'
+        f'<br><span class="meta">Published {esc(publication_date(r["publication_date"]))}</span></td>'
         f"<td>{esc(cat_labels.get(r['category'], r['category']))}</td></tr>"
         for r in sars_releases[:15]
     )
@@ -401,7 +455,7 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
     )
     headlines_body = (
         "<h1>Official SARS media releases and headline framing</h1>\n"
-        "<p>Headline counts measure media framing, not SARS conduct. This page separates (1) direct counts of SARS's own published media releases from (2) public media headline posts on X from allowlisted, identity-checked accounts.</p>\n\n"
+        "<p>Headline counts measure media framing, not SARS conduct. This page separates (1) direct counts of SARS's own published media releases from (2) public posts on X from selected news organisations and official accounts.</p>\n\n"
         '<p>For comparisons of media coverage, see <a href="https://mediawatch.grokforum.site/" rel="noopener noreferrer">MediaWatch SA</a>.</p>\n'
         + render_metrics_table(by_pillar["headlines"], manifest, "Media release and headline indicators")
         + "\n<h2>Official SARS media releases (listing page 1, checked 2026-12-29)</h2>\n"
@@ -411,9 +465,9 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         "<table><caption>Recent official SARS media releases (first 15 listed)</caption>"
         '<thead><tr><th scope="col">Release title</th><th scope="col">Category</th></tr></thead>'
         f"<tbody>{sample_trs}</tbody></table>\n"
-        "<h2>X warning-headline register</h2>\n"
-        "<p>No automated X collection is active and no X posts are currently published on this draft page. When enabled, the register will record a short verbatim headline quote, account attribution, date, and direct link to the X post only, re-checked weekly for deletion or account protection. Outlet websites are never fetched or scraped, and no downloadable dataset of post text is published.</p>\n"
-        f"<h3>Allowlisted, identity-checked accounts ({len(x_allowlist)})</h3>\n"
+        '<h2 id="x-register">X warning-headline register</h2>\n'
+        '<p>No posts from X are currently collected or published on this page. When collection starts, each entry will show only a short, exact quotation of the headline, the account that posted it, the date and a direct link to the post on X. Each post will be checked every week. If a post is deleted, edited, withheld or made private, the quotation will be removed or updated, and it will be removed within 24 hours of a request from X or the account owner. Posts will not be embedded, offered as a downloadable dataset or used to train artificial intelligence models. The websites of news outlets are not collected.</p>\n'
+        f"<h3>Accounts selected for this register ({len(x_allowlist)})</h3>\n"
         f"<ul>{allow_list_items}</ul>\n"
     )
 
@@ -421,9 +475,9 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         "<tr>"
         f"<td>{esc(r['fiscal_year'])}</td>"
         f'<td class="num">{esc(r["contacts"])}</td>'
-        f'<td class="num">{esc(r["queries"] or "Not published")}</td>'
+        f'<td class="num">{esc(r["queries"] or "Not recorded here")}</td>'
         f'<td class="num">{esc(r["formal_complaints"])}</td>'
-        f'<td class="num">{esc(r["implementation_rate_pct"] + "%" if r["implementation_rate_pct"] else "Not published")}</td>'
+        f'<td class="num">{esc(r["implementation_rate_pct"] + "%" if r["implementation_rate_pct"] else "Not recorded here")}</td>'
         f'<td class="num">R{esc(r["top10_refunds_m"])}m</td>'
         f"<td>{esc(r['systemic_investigations'])}</td>"
         "</tr>"
@@ -447,8 +501,11 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         '<th scope="col">Systemic investigations</th>'
         "</tr></thead>"
         f"<tbody>{ombud_trs}</tbody></table>\n"
-        "<h2>Nugent Commission (Final Report, 11 December 2018)</h2>\n"
-        f'<p>Findings of the Commission of Inquiry into Tax Administration and Governance by SARS are labelled <span class="label">Commission finding (not a court finding)</span>. They do not bind the President or SARS. On 1 April 2026 SARS stated that the 27 recommendations are substantially implemented; that statement is attributed to SARS. Individual recommendation statuses without a verified item-level public source are recorded as unknown ({len(nugent_rows)} recommendations tracked against <a href="{esc(nugent_url)}" rel="noopener noreferrer">the Final Report PDF</a>).</p>\n'
+        '<p class="meta">Source: ' + source_link(manifest, "pmg_oto_ar_2025_26", "Office of the Tax Ombud Annual Report 2025/26, via PMG")
+        + '. Checked ' + esc(", ".join(sorted({r["date_checked"] for r in ombud_stats}))) + '.</p>'
+        + '<p>&quot;Not recorded here&quot; means that SARS Watch SA has not recorded a figure for this entry.</p>' + chr(10)
+        + "<h2>Nugent Commission (Final Report, 11 December 2018)</h2>\n"
+        f'<p>Findings of the Commission of Inquiry into Tax Administration and Governance by SARS are labelled <span class="label">Commission finding (not a court finding)</span>. They do not bind the President or SARS. On 1 April 2026 SARS stated that the 27 recommendations are substantially implemented; that statement is attributed to SARS. Individual recommendation statuses without a verified item-level public source are recorded as unknown ({len(nugent_rows)} recommendations tracked against <a href="{esc(nugent_url)}" rel="noopener noreferrer">Nugent Commission Final Report (11 December 2018)</a>).</p>\n'
     )
 
     where_body = (
@@ -468,7 +525,7 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
 
     src_trs = "".join(
         "<tr>"
-        f'<td><a href="{esc(s["url"])}" rel="noopener noreferrer">{esc(s["id"])}</a></td>'
+        f'<td><a href="{esc(s["url"])}" rel="noopener noreferrer">{esc(SOURCE_NAMES[s["id"]])}</a></td>'
         f'<td class="num">{esc(str(s["http_status"]))}</td>'
         f"<td>{esc(s['fetched_at_sast'])}</td>"
         f"<td><code>{esc(s['sha256'])}</code></td>"
@@ -477,15 +534,15 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
     )
     method_body = (
         "<h1>Methodology</h1>\n"
-        "<h2>Primary official sources and pinned figures</h2>\n"
-        "<p>Every figure on SARS Watch SA is drawn from a published official record (SARS, National Treasury, the Office of the Tax Ombud, Parliament via PMG, or The Presidency) and pinned to its source URL, retrieval timestamp, and SHA-256 hash. Each figure states its period and whether it is an actual figure, an estimate, or a reported status. Unpublished breakdowns are displayed as Not published by SARS/Treasury and are never inferred or filled from secondary sources.</p>\n"
-        "<h2>Taxpayer confidentiality and small-cell suppression (TAA ss 67–69 and s 132)</h2>\n"
-        "<p>SARS Watch SA uses published aggregate statistics and public court judgments only. It never solicits, stores or publishes individual taxpayer records or non-public taxpayer information. Any statistical cell derived by this project with fewer than 10 taxpayers (n &lt; 10), or where one taxpayer dominates the value or could be identified by combining public sources, is suppressed. Small cells published by SARS may be republished only as published by SARS with attribution. Individual taxpayers are never named unless convicted by a court or named in a public court judgment that itself names them; anonymised Tax Court appellants under TAA s 132 are never identified.</p>\n"
+        "<h2>Primary official sources</h2>\n"
+        "<p>Every figure on SARS Watch SA is drawn from a published official record (SARS, National Treasury, the Office of the Tax Ombud, Parliament via PMG, or The Presidency) and recorded with its source URL, the time it was retrieved and a digital fingerprint (SHA-256 hash) of the downloaded file. Each figure states its period and whether it is an actual figure, an estimate, or a reported status. Unpublished breakdowns are displayed as Not published by SARS/Treasury. Figures that could not be checked are displayed as Not available when checked. Missing figures are never inferred or filled from secondary sources.</p>\n"
+        "<h2>Taxpayer confidentiality and small-cell suppression</h2>\n"
+        "<p>SARS Watch SA uses published aggregate statistics and public court judgments only. It never solicits, stores or publishes individual taxpayer records or non-public taxpayer information. The Tax Administration Act 28 of 2011 requires SARS officials to keep taxpayer information secret (section 69). The following suppression is SARS Watch SA's own precaution; the Act does not set a minimum cell size. Any statistical cell derived by this project with fewer than 10 taxpayers (n &lt; 10), or where one taxpayer dominates the value or could be identified by combining public sources, is suppressed. Small cells published by SARS may be republished only as published by SARS with attribution. Individual taxpayers are never named unless convicted by a court or named in a public court judgment that itself names them; anonymised Tax Court appellants under TAA s 132 are never identified.</p>\n"
         "<h2>Separate legal status labels</h2>\n"
         "<p>Legal and institutional statuses are never merged. Findings of commissions of inquiry are labelled Commission finding (not a court finding); Tax Ombud recommendations are labelled not legally binding; criminal allegations stay Alleged until a court rules.</p>\n"
-        "<h2>Standard and normal changes</h2>\n"
-        "<p>Routine refreshes of cleared aggregate indicators, official SARS media-release counts, and approved X headline entries are managed as standard changes through automated fail-closed validation gates. Any change to code, validation gates, methodology, templates, source domains, X allowlist accounts, newly named natural persons, legal-status label changes, or court-judgment summaries is a normal change requiring formal review and approval before release. Any bad automated update is logged as an incident and fixed in the validation gate before automated updates resume.</p>\n"
-        "<h2>Pinned primary sources</h2>\n"
+        "<h2>How the site is updated</h2>\n"
+        '<p>Regular updates of existing figures, counts of official SARS media releases and new headline entries are checked automatically against these rules before publication. Any new named person, new type of information, new source, new X account, change to the method, or summary of a court judgment is reviewed separately before publication.</p>\n'
+        "<h2>Record of primary sources checked</h2>\n"
         "<table><caption>Primary source snapshots verified on 29 December 2026</caption>"
         '<thead><tr><th scope="col">Source</th><th scope="col" class="num">HTTP</th><th scope="col">Fetched (SAST)</th><th scope="col">SHA-256</th></tr></thead>'
         f"<tbody>{src_trs}</tbody></table>\n"
@@ -503,14 +560,14 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         '<li><a href="https://www.taxombud.gov.za/" rel="noopener noreferrer">Office of the Tax Ombud</a> — annual reports (including Parliament/PMG mirrors) and systemic investigation notices.</li>\n'
         '<li><a href="https://pmg.org.za/" rel="noopener noreferrer">Parliamentary Monitoring Group (PMG)</a> — official Parliamentary questions and Minister of Finance replies (PMG-authored summaries credited under CC BY 3.0 ZA).</li>\n'
         '<li><a href="https://www.thepresidency.gov.za/" rel="noopener noreferrer">The Presidency</a> — Nugent Commission Final Report (11 December 2018).</li>\n'
-        "<li>Public X posts from allowlisted, identity-checked accounts (media outlets and official accounts), when headline collection is enabled under X's terms. Outlet websites are never fetched or scraped.</li>\n"
+        "<li>Public X posts from selected media outlet and official accounts, when headline collection is enabled under X's terms. Outlet websites are never fetched or scraped.</li>\n"
         "</ul>\n\n"
         "<h3>What this site publishes and holds</h3>\n"
         "<p>This site publishes aggregate tax, enforcement and governance figures from official records. It does not solicit, store or publish individual taxpayer assessments, returns, statements or leaked datasets. Any private taxpayer record sent to this project is kept out of site data and routed for deletion.</p>\n"
-        "<p>For the X warning-headline register, only a short verbatim headline quote, account attribution, date, and direct link to the X post are displayed. No X posts are embedded, and no downloadable dataset of post text is published. Stored posts are kept outside the public site, re-checked weekly for deletion, edits or account protection, and removed within 24 hours of a request. Deleted or protected X posts are permanently removed and are never restored by a repository rollback.</p>\n\n"
+        "<p>For the X warning-headline register, only a short verbatim headline quote, account attribution, date, and direct link to the X post are displayed. No X posts are embedded, and no downloadable dataset of post text is published. Stored posts are kept outside the public site, re-checked weekly for deletion, edits or account protection, and removed within 24 hours of a request from X or the account owner. Stored posts are not used to train artificial intelligence models. Deleted or protected X posts are permanently removed and are never restored by a repository rollback.</p>\n\n"
         "<h3>Names and masking on this site</h3>\n"
         "<ul>\n"
-        "<li>Under Tax Administration Act 28 of 2011 ss 67–69, this site republishes only published official aggregates and public court judgments. Any derived statistical cell with fewer than 10 taxpayers (n &lt; 10), or dominated by a single taxpayer, is suppressed; exact small cells published by SARS are shown only with attribution as published by SARS.</li>\n"
+        '<li>Section 69 of the Tax Administration Act 28 of 2011 requires current and former SARS officials to keep taxpayer information secret. SARS Watch SA republishes only official aggregate statistics and court judgments that have already been published. As a further precaution, and as good practice rather than a threshold set by that Act, SARS Watch SA suppresses any statistical cell it derives itself with fewer than 10 taxpayers (n &lt; 10), or in which one taxpayer dominates or could be identified. Small cells that SARS has published are shown only exactly as SARS published them, with attribution.</li>\n'
         "<li>Individual taxpayers are never named unless convicted by a court or named in a public court judgment that itself names them. Anonymised Tax Court appellants (TAA s 132) are never identified from other sources.</li>\n"
         "<li>Public officials are named only in their public official role, with official sources, and never with private contact details.</li>\n"
         "</ul>\n\n"
@@ -540,7 +597,7 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         ("/headlines/", "Headlines", "Direct categorisation of official SARS media releases and media framing notes.", headlines_body),
         ("/governance/", "Governance", "SARS revenue performance, cost of collection, Office of the Tax Ombud and Nugent Commission tracker.", governance_body),
         ("/where-it-goes/", "Where it goes", "Links to PublicFunds, TenderWatch, EntityWatch, ZondoWatch and Auditor-General reports.", where_body),
-        ("/method/", "Method", "Methodology, taxpayer confidentiality, small-cell suppression and pinned primary sources.", method_body),
+        ("/method/", "Method", "Methodology, taxpayer confidentiality, small-cell suppression and primary sources.", method_body),
         ("/privacy/", "Privacy notice", "Watch network shared privacy rules and SARS Watch SA privacy notice.", privacy_body),
         ("/corrections/", "Corrections", "How to report an error on SARS Watch SA or contact the Office of the Tax Ombud.", corrections_body),
     ]
@@ -566,6 +623,10 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
     # Validate every page before replacing the previous build.
     rendered_pages = {}
     for page_path, title, desc, body in pages:
+        if page_path in {"/", "/tax-base/", "/enforcement/", "/headlines/", "/governance/", "/method/"}:
+            body, count = re.subn(r"</h1>\n?", lambda m: "</h1>" + chr(10) + DISCLAIMER_HTML, body, count=1)
+            if count != 1:
+                raise ValueError(f"Page {page_path} has no main heading")
         rendered = render_page(path=page_path, title=title, description=desc, body_html=body, updated=updated)
         page_errors = (
             gate1_privacy(rendered)
