@@ -7,14 +7,21 @@ import collections
 import csv
 import datetime
 import json
+import os
+import tempfile
 import re
 import hashlib
 import html
 import shutil
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
 from sarswatch.gates import (
+    GENERIC_INTERNAL_TERMS,
+    load_private_lists,
+    numeric_tokens,
+    supplementary_figures,
     gate1_privacy,
     gate2_taa_confidentiality,
     gate3_neutrality_and_labels,
@@ -250,7 +257,21 @@ DATA_FILES = {
 }
 
 
-def check_data_files(data_dir: Path) -> list[str]:
+CSV_COLUMNS = {
+    'metrics.csv': ('metric_id', 'pillar', 'metric_name', 'definition', 'value', 'unit', 'period', 'value_status', 'source_name', 'source_id', 'update_cadence', 'date_checked', 'notes'),
+    'nugent_tracker.csv': ('rec_number', 'title', 'legal_label', 'status', 'source_id', 'date_checked'),
+    'ombud_stats.csv': ('fiscal_year', 'contacts', 'queries', 'formal_complaints', 'implementation_rate_pct', 'top10_refunds_m', 'systemic_investigations', 'source_id', 'date_checked'),
+    'pit_bands.csv': ('taxable_bracket', 'individuals_count', 'individuals_pct', 'taxable_income_bn', 'taxable_income_pct', 'tax_before_relief_bn', 'tax_before_relief_pct', 'final_tax_payable_bn', 'final_tax_payable_pct', 'row_kind', 'period', 'source_id'),
+    'sars_releases.csv': ('title', 'url', 'category', 'date_checked', 'source_id', 'publication_date'),
+    'x_allowlist.csv': ('account_handle', 'user_id', 'display_name', 'account_type', 'identity_checked_date'),
+}
+
+def check_data_files(
+    data_dir: Path,
+    *,
+    private_names: tuple[str, ...] = (),
+    internal_terms: tuple[str, ...] = GENERIC_INTERNAL_TERMS,
+) -> list[str]:
     """Check every stored data field and reject malformed or unexpected data files."""
     errors: list[str] = []
     present = {p.name for p in data_dir.iterdir()}
@@ -279,6 +300,12 @@ def check_data_files(data_dir: Path) -> list[str]:
             rows = data.get("sources") if isinstance(data, dict) else None
             if not isinstance(rows, list) or not rows:
                 raise ValueError(f"Data: {name} has no sources")
+            if set(data) != {"sources"} or any(
+                not isinstance(row, dict)
+                or set(row) != {"id", "url", "http_status", "bytes", "sha256", "fetched_at_sast"}
+                for row in rows
+            ):
+                raise ValueError(f"Data: {name} has unknown or missing fields")
             ids = [row.get("id") for row in rows]
             if not all(ids) or len(ids) != len(set(ids)):
                 raise ValueError(f"Data: {name} has missing or duplicate source identifiers")
@@ -291,6 +318,8 @@ def check_data_files(data_dir: Path) -> list[str]:
             header = rows[0]
             if len(header) != len(set(header)) or not all(header):
                 raise ValueError(f"Data: {name} has invalid column names")
+            if tuple(header) != CSV_COLUMNS[name]:
+                raise ValueError(f"Data: {name} has unknown, missing or reordered columns")
             fields.extend((name, "header", h) for h in header)
             for number, row in enumerate(rows[1:], start=2):
                 if len(row) != len(header):
@@ -298,7 +327,11 @@ def check_data_files(data_dir: Path) -> list[str]:
                 fields.extend((name, h, v) for h, v in zip(header, row))
 
     for name, column, value in fields:
-        found = gate1_privacy(value) + gate3_neutrality_and_labels(value) + gate7_public_and_secrets(value)
+        found = (
+            gate1_privacy(value, private_names=private_names)
+            + gate3_neutrality_and_labels(value)
+            + gate7_public_and_secrets(value, internal_terms=internal_terms)
+        )
         if name == "x_allowlist.csv" and column == "user_id":
             # Public X account identifiers are numeric and are not taxpayer references.
             if not value.isascii() or not value.isdigit():
@@ -309,7 +342,62 @@ def check_data_files(data_dir: Path) -> list[str]:
     return errors
 
 
-def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
+# Statutory references and licence versions are not statistical figures.
+REFERENCE_PATTERNS = (
+    r"Tax Administration Act 28 of 2011",
+    r"\b(?:[Ss]ection|[Ss]ections|ss?)\s+\d+(?:[–-]\d+)?(?:\(\d+\))?",
+    r"\bTAA\s+s\s+\d+",
+    r"AGPL-3\.0|CC BY-SA 4\.0|CC BY 3\.0|SHA-256",
+    r"\bTable\s+4\.5\b",
+    r"\b19th Annual\b",
+)
+
+
+def rendered_number_items(page_path: str, rendered: str, shared_privacy: str) -> list[dict[str, Any]]:
+    text = rendered.replace(shared_privacy, "")
+    body = text[text.index("<body>"):]
+    description = re.search(r'<meta name="description" content="([^"]*)"', text)
+    if description:
+        body += " " + description.group(1)
+    # Strip the retrieval time only after checking it against the source records elsewhere.
+    body = re.sub(r'<p class="meta">Sources last retrieved:.*?</p>', "", body)
+    visible = html.unescape(re.sub(r"<[^>]+>", "; ", body))
+    for pattern in REFERENCE_PATTERNS:
+        visible = re.sub(pattern, " ", visible)
+    return [
+        {"kind": "rendered_number", "value": number, "page": page_path}
+        for number in dict.fromkeys(numeric_tokens(visible))
+    ]
+
+
+def _swap_directories(staging: Path, destination: Path) -> None:
+    """Exchange two directories in one operation where the operating system supports it."""
+    import ctypes
+    libc = ctypes.CDLL(None, use_errno=True)
+    exchange = getattr(libc, "renameat2", None)
+    if exchange is not None:
+        exchange.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+        exchange.restype = ctypes.c_int
+        if exchange(-100, os.fsencode(staging), -100, os.fsencode(destination), 2) == 0:
+            return
+        error = ctypes.get_errno()
+        if error not in {22, 38, 95}:
+            raise OSError(error, os.strerror(error), str(destination))
+    backup = staging.parent / "previous"
+    os.replace(destination, backup)
+    try:
+        os.replace(staging, destination)
+    except BaseException:
+        os.replace(backup, destination)
+        raise
+
+
+def build_site(
+    repo_root: Path,
+    out_dir: Path,
+    *,
+    private_lists: Path | None = None,
+) -> list[Path]:
     resolved_repo = repo_root.resolve()
     resolved_out = out_dir.resolve()
     if out_dir.is_symlink() or resolved_out == resolved_repo or resolved_out in resolved_repo.parents:
@@ -319,7 +407,14 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         if first != "build-out":
             raise ValueError("Output directory inside the repository must be build-out")
 
-    data_errors = check_data_files(repo_root / "data")
+    configured = os.environ.get("SARSWATCH_PRIVATE_LISTS")
+    if private_lists is None and configured:
+        private_lists = Path(configured)
+    private = load_private_lists(repo_root, Path(private_lists) if private_lists is not None else None)
+    private_names = private["private_names"]
+    internal_terms = GENERIC_INTERNAL_TERMS + private["internal_terms"]
+
+    data_errors = check_data_files(repo_root / "data", private_names=private_names, internal_terms=internal_terms)
     if data_errors:
         raise ValueError("Build blocked by validation gates:" + chr(10) + chr(10).join(data_errors))
 
@@ -342,7 +437,9 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
 
     errors: list[str] = []
     errors.extend(gate5_no_invented_numbers(metrics, manifest))
-    errors.extend(gate6_sources_and_paused_outlets(s["url"] for s in manifest.values()))
+    errors.extend(gate6_sources_and_paused_outlets(
+        [s["url"] for s in manifest.values()] + [r["url"] for r in sars_releases]
+    ))
     errors.extend(gate4_quotes_and_x_register(
         allowlist_handles=(r["account_handle"] for r in x_allowlist),
         x_rows=(),
@@ -404,7 +501,7 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
     ch4_url = manifest["treasury_budget_2026_ch4"]["url"]
     tax_base_body = (
         "<h1>Tax base concentration</h1>\n"
-        "<p>Published figures from the 19th Annual 2026 Tax Statistics (18 December 2026) and National Treasury Budget Review 2026, Chapter 4. Taxpayers with taxable income above R1 million were an estimated 7.7% of assessed taxpayers and an estimated 49.9% of PIT (Budget Review 2026, Table 4.5, 2026/27 estimate).</p>\n"
+        "<p>Published figures from the 19th Annual 2026 Tax Statistics (18 December 2026) and National Treasury Budget Review 2026, Chapter 4. Taxpayers with taxable income above R1 million were an estimated 7.7% of registered individuals above the tax threshold and an estimated 49.9% of PIT (Budget Review 2026, Table 4.5, 2026/27 estimate).</p>\n"
         + render_metrics_table(by_pillar["tax_base"], manifest, "Tax base indicators (PIT, CIT and VAT)")
         + "\n<h2>Personal Income Tax brackets (Budget Review 2026, Table 4.5)</h2>\n"
         f'<p class="meta">Period: 2026/27 estimate ({status_badge("estimate")}). Source: <a href="{esc(ch4_url)}" rel="noopener noreferrer">National Treasury Budget Review 2026 (February 2026), Chapter 4, Table 4.5</a>.</p>\n'
@@ -620,24 +717,59 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
     sast = datetime.timezone(datetime.timedelta(hours=2))
     updated = latest.astimezone(sast).isoformat()
 
+    supplementary = supplementary_figures({
+        "pit_bands.csv": pit_bands,
+        "ombud_stats.csv": ombud_stats,
+        "nugent_tracker.csv": nugent_rows,
+    })
+    releases = supplementary_figures({"sars_releases.csv": sars_releases})
+
     # Validate every page before replacing the previous build.
     rendered_pages = {}
+    displayed: list[dict[str, Any]] = supplementary + releases
+    category_counts = collections.Counter(r["category"] for r in sars_releases)
+    derived_values = [
+        len(sars_releases), len(x_allowlist), len(nugent_rows),
+        min(15, len(sars_releases)), 1, *category_counts.values(),
+    ]
+    displayed.extend({"kind": "derived", "value": str(v)} for v in derived_values)
+    for source in manifest.values():
+        stamp = datetime.datetime.fromisoformat(source["fetched_at_sast"])
+        displayed.append({"kind": "derived", "value": str(stamp.year)})
+    displayed.extend({"kind": "derived", "value": name} for name in SOURCE_NAMES.values())
+    recorded_dates = set(re.findall(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", "".join(
+        path.read_text(encoding="utf-8") for path in sorted(data_dir.iterdir())
+    )))
+    displayed.extend({"kind": "derived", "value": publication_date(day)} for day in sorted(recorded_dates))
+
+    def page_gate_errors(page_path: str, rendered: str) -> list[str]:
+        errors = (
+            gate1_privacy(rendered, private_names=private_names)
+            + gate2_taa_confidentiality(text=rendered)
+            + gate3_neutrality_and_labels(rendered)
+            + gate4_quotes_and_x_register(html_text=rendered)
+            + gate7_public_and_secrets(rendered, internal_terms=internal_terms)
+            + check_shell(rendered, page_path, updated)
+        )
+        class LinkParser(HTMLParser):
+            def handle_starttag(self, tag, attrs):
+                for key, value in attrs:
+                    if key in {"href", "src"} and value and not value.startswith(("/", "#", "mailto:")):
+                        errors.extend(gate6_sources_and_paused_outlets([value]))
+        LinkParser().feed(rendered)
+        return errors
+
+    page_paths: dict[str, str] = {}
     for page_path, title, desc, body in pages:
         if page_path in {"/", "/tax-base/", "/enforcement/", "/headlines/", "/governance/", "/method/"}:
             body, count = re.subn(r"</h1>\n?", lambda m: "</h1>" + chr(10) + DISCLAIMER_HTML, body, count=1)
             if count != 1:
                 raise ValueError(f"Page {page_path} has no main heading")
         rendered = render_page(path=page_path, title=title, description=desc, body_html=body, updated=updated)
-        page_errors = (
-            gate1_privacy(rendered)
-            + gate2_taa_confidentiality(text=rendered)
-            + gate3_neutrality_and_labels(rendered)
-            + gate4_quotes_and_x_register(html_text=rendered)
-            + gate7_public_and_secrets(rendered)
-            + check_shell(rendered, page_path, updated)
-        )
+        page_errors = page_gate_errors(page_path, rendered)
         if page_errors:
             raise ValueError(f"Page {page_path} failed output gates: {page_errors}")
+        displayed.extend(rendered_number_items(page_path, rendered, shared_privacy_html))
         if page_path == "/":
             relative = "index.html"
         elif page_path == "/404/":
@@ -645,30 +777,56 @@ def build_site(repo_root: Path, out_dir: Path) -> list[Path]:
         else:
             relative = page_path.strip("/") + "/index.html"
         rendered_pages[relative] = rendered
+        page_paths[relative] = page_path
 
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
-    out_dir.mkdir(parents=True)
-    (out_dir / "assets").mkdir()
-    (out_dir / "assets" / "site.css").write_text(CSS_TEXT, encoding="utf-8")
-    (out_dir / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    figure_errors = gate5_no_invented_numbers(metrics, manifest, displayed_figures=displayed)
+    if figure_errors:
+        raise ValueError("Build blocked by validation gates:" + chr(10) + chr(10).join(figure_errors))
 
-    written: list[Path] = [out_dir / "assets" / "site.css", out_dir / "robots.txt"]
-    for relative, rendered in rendered_pages.items():
-        dest = out_dir / relative
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(rendered, encoding="utf-8")
-        written.append(dest)
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="." + out_dir.name + "-", dir=out_dir.parent) as temporary:
+        staging = Path(temporary) / "site"
+        staging.mkdir(mode=0o755)
+        staging.chmod(0o755)
+        (staging / "assets").mkdir(mode=0o755)
+        (staging / "assets" / "site.css").write_text(CSS_TEXT, encoding="utf-8")
+        (staging / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+        for relative, rendered in rendered_pages.items():
+            dest = staging / relative
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(rendered, encoding="utf-8")
 
-    return written
+        # Recheck the files actually written before making them visible.
+        for relative, rendered in rendered_pages.items():
+            saved = (staging / relative).read_text(encoding="utf-8")
+            staged_errors = page_gate_errors(page_paths[relative], saved)
+            if saved != rendered or staged_errors:
+                raise ValueError(f"Page {page_paths[relative]} failed staged output gates: {staged_errors}")
+        for relative in ("assets/site.css", "robots.txt"):
+            asset_errors = gate7_public_and_secrets(
+                (staging / relative).read_text(encoding="utf-8"), internal_terms=internal_terms
+            )
+            if asset_errors:
+                raise ValueError(f"File {relative} failed output gates: {asset_errors}")
+
+        if out_dir.exists():
+            _swap_directories(staging, out_dir)
+        else:
+            os.replace(staging, out_dir)
+
+    return [out_dir / "assets" / "site.css", out_dir / "robots.txt"] + [
+        out_dir / relative for relative in rendered_pages
+    ]
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build the SARS Watch SA static site.")
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--private-lists", type=Path, default=None,
+                        help="JSON file outside the repository containing private filtering lists")
     args = parser.parse_args()
-    written = build_site(args.repo, args.out)
+    written = build_site(args.repo, args.out, private_lists=args.private_lists)
     print(f"Built {len(written)} files in {args.out}")
 
 

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import csv
 import datetime
+import functools
 import html
 import json
 import re
 import unicodedata
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 from typing import Any, Iterable
 
 ALLOWED_EMAILS = frozenset({"privacy@grokforum.site"})
@@ -83,12 +85,26 @@ SECRET_PATTERN = re.compile(
 EMBED_OR_IFRAME_PATTERN = re.compile(r"""<(?:iframe|blockquote[^>]+class=["']twitter-tweet|script[^>]+platform\.twitter\.com)""", re.I)
 
 
+@functools.lru_cache(maxsize=4096)
+def _decode_public_text(text: str) -> str:
+    value = text or ""
+    for _ in range(5):
+        decoded = html.unescape(value) if "&" in value else value
+        if not decoded.isascii():
+            decoded = unicodedata.normalize("NFKC", decoded)
+            decoded = "".join(ch for ch in decoded if unicodedata.category(ch) != "Cf")
+        if decoded == value:
+            break
+        value = decoded
+    return value
+
+
+@functools.lru_cache(maxsize=4096)
 def normalise_text(text: str) -> str:
-    """Strip HTML tags, decode entities, and remove Unicode format (Cf) characters."""
-    unescaped = html.unescape(text or "")
-    stripped = re.sub(r"<[^>]+>", " ", unescaped)
-    no_cf = "".join(ch for ch in stripped if unicodedata.category(ch) != "Cf")
-    return re.sub(r"\s+", " ", no_cf).strip()
+    """Decode entities, normalise Unicode, and remove HTML tags and format characters."""
+    decoded = _decode_public_text(text)
+    stripped = re.sub(r"<[^>]+>", " ", decoded)
+    return re.sub(r"\s+", " ", stripped).strip()
 
 
 def gate1_privacy(
@@ -103,10 +119,33 @@ def gate1_privacy(
     low = norm.lower()
     allowed = {e.lower() for e in allow_emails}
 
+    decoded_urls = _decode_public_text(text)
+    if "%" in decoded_urls:
+        for _ in range(3):
+            decoded_urls = unquote(decoded_urls)
+    private_names = tuple(private_names)
+    separated = re.sub(r"[^a-z0-9]+", " ", decoded_urls.casefold()) if private_names else ""
     for name in private_names:
         cleaned = normalise_text(name).lower()
-        if cleaned and re.search(r"(?<!\w)" + re.escape(cleaned) + r"(?!\w)", low):
+        parts = re.findall(r"[a-z0-9]+", cleaned)
+        variants = []
+        if len(parts) >= 2:
+            variants = [" ".join(parts), parts[0][0] + " " + parts[-1]]
+        if cleaned and (
+            re.search(r"(?<!\w)" + re.escape(cleaned) + r"(?!\w)", low)
+            or any(re.search(r"(?<!\w)" + re.escape(v) + r"(?!\w)", separated) for v in variants)
+        ):
             errors.append("Gate 1: private person name detected")
+
+    # Initials followed by a surname identify an individual even without a full name.
+    initial_pattern = r"(?<![\w.])(?:[A-Z]\.(?:\s*|-)?(?:[A-Z]\.(?:\s*|-)?)*|[A-Z]\s+)[A-Z][a-z]+(?:[-'][A-Z]?[a-z]+)*\b"
+    initial_text = normalise_text(decoded_urls)
+    for match in re.finditer(initial_pattern, initial_text):
+        # "X" is also the name of the social media platform at the end of a sentence.
+        if match.group(0).startswith("X. ") and re.search(r"\b(?:on|from|to|via|about)\s+$", initial_text[:match.start()], re.I):
+            continue
+        errors.append("Gate 1: initial and surname detected")
+        break
 
     if CHILD_SCHOOL_PATTERN.search(norm):
         errors.append("Gate 1: child or school reference detected")
@@ -246,6 +285,53 @@ def gate4_quotes_and_x_register(
     return errors
 
 
+NUMERIC_COLUMNS = {
+    "pit_bands.csv": (
+        "individuals_count", "individuals_pct", "taxable_income_bn", "taxable_income_pct",
+        "tax_before_relief_bn", "tax_before_relief_pct", "final_tax_payable_bn", "final_tax_payable_pct",
+    ),
+    "ombud_stats.csv": (
+        "contacts", "queries", "formal_complaints", "implementation_rate_pct", "top10_refunds_m",
+    ),
+    "nugent_tracker.csv": ("rec_number",),
+}
+
+MONTH_NAMES = "January|February|March|April|May|June|July|August|September|October|November|December"
+
+
+def numeric_tokens(text: str) -> list[str]:
+    """Return comparable numeric tokens, preserving combined thousands."""
+    text = normalise_text(text)
+    text = re.sub(r"(?<![A-Za-z0-9])[0-9a-fA-F]{64}(?![A-Za-z0-9])", " ", text)
+    text = re.sub(r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?(?:[+-]\d{2}:\d{2})?)?", " ", text)
+    text = re.sub(r"(?<![0-9])[0-9]{2}:[0-9]{2}(?= SAST)", " ", text)
+    pattern = r"\d{1,3}(?:[ ,]\d{3})+(?:\.\d+)?(?!\d)|\d+(?:\.\d+)?"
+    return [re.sub(r"[ ,]", "", m.group(0)) for m in re.finditer(pattern, text)]
+
+
+def supplementary_figures(
+    datasets: dict[str, Iterable[dict[str, str]]],
+) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for name, rows in datasets.items():
+        for row in rows:
+            sid = row.get("source_id", "")
+            # Include an item even when every value in the row is blank.
+            items.append({"kind": "supplementary", "dataset": name, "source_id": sid, "value": ""})
+            for column, value in row.items():
+                if column in {"source_id", "date_checked"}:
+                    continue
+                items.append({
+                    "kind": "supplementary",
+                    "dataset": name,
+                    "source_id": sid,
+                    "value": value,
+                    "numeric": column in NUMERIC_COLUMNS.get(name, ()),
+                    "period": row.get("period") or row.get("fiscal_year") or row.get("date_checked") or "",
+                })
+    return items
+
+
 def gate5_no_invented_numbers(
     metrics: Iterable[dict[str, str]],
     manifest_by_id: dict[str, dict[str, Any]],
@@ -256,9 +342,15 @@ def gate5_no_invented_numbers(
     """Gate 5: every figure must be backed by pinned CSV + source SHA-256, with period and status."""
     errors: list[str] = []
     known_values = set()
+    seen_ids = set()
+    metric_rows = list(metrics)
+    metrics = metric_rows
 
     for row in metrics:
         mid = row.get("metric_id", "?")
+        if not mid or mid in seen_ids:
+            raise ValueError(f"Gate 5: missing or duplicate metric_id: {mid}")
+        seen_ids.add(mid)
         val = (row.get("value") or "").strip()
         period = (row.get("period") or "").strip()
         status = (row.get("value_status") or "").strip().lower()
@@ -280,8 +372,35 @@ def gate5_no_invented_numbers(
             if status not in {"not published", "not available"}:
                 errors.append(f"Gate 5: blank metric {mid} must have value_status 'not published' or 'not available'")
 
-    for item in displayed_figures:
+    displayed = list(displayed_figures)
+    supported: set[str] = set()
+    for row in metric_rows:
+        for column, value in row.items():
+            if column not in {"metric_id", "source_id"}:
+                supported.update(numeric_tokens(value))
+    for item in displayed:
+        if item.get("kind") == "supplementary":
+            supported.update(numeric_tokens(item.get("value") or ""))
+        elif item.get("kind") == "derived":
+            supported.update(numeric_tokens(item.get("value") or ""))
+
+    for item in displayed:
         val = (item.get("value") or "").strip()
+        if item.get("kind") == "supplementary":
+            src = manifest_by_id.get(item.get("source_id", ""))
+            if not src or not re.fullmatch(r"[0-9a-f]{64}", str(src.get("sha256") or "")):
+                errors.append(f"Gate 5: supplementary figure lacks a pinned source: {item.get('dataset', '')}")
+            if val and item.get("numeric") and not re.fullmatch(r"-?[0-9]+(?:[.][0-9]+)?", val):
+                errors.append(f"Gate 5: invalid numeric value in {item.get('dataset', '')}: {val}")
+            if val and not item.get("period"):
+                errors.append(f"Gate 5: supplementary figure lacks a period: {item.get('dataset', '')}")
+            continue
+        if item.get("kind") == "derived":
+            continue
+        if item.get("kind") == "rendered_number":
+            if val not in supported and val not in item.get("allowed_references", ()):
+                errors.append(f"Gate 5: displayed number {val} on {item.get('page', '')} is not backed by recorded data")
+            continue
         if val and val != "Not published by SARS/Treasury" and val not in known_values:
             errors.append(f"Gate 5: displayed figure '{val}' is not backed by pinned data")
         if val and val != "Not published by SARS/Treasury":
@@ -304,19 +423,40 @@ def gate6_sources_and_paused_outlets(
     *,
     fetcher_targets: Iterable[str] = (),
 ) -> list[str]:
-    """Gate 6: require valid https:// primary URLs and block paused outlet domains."""
+    """Require valid https sources and block paused outlet domains on every URL."""
     errors: list[str] = []
-    for u in urls:
-        u_clean = (u or "").strip()
-        if not u_clean.startswith("https://"):
-            errors.append(f"Gate 6: invalid or missing https source URL: {u_clean}")
-
-    for target in fetcher_targets:
-        low = (target or "").lower()
-        for domain in PAUSED_OUTLET_DOMAINS:
-            if domain in low:
-                errors.append(f"Gate 6: fetching paused or excluded outlet domain {domain} is prohibited")
+    source_urls = list(urls)
+    targets = list(fetcher_targets)
+    for u in source_urls + targets:
+        raw = (u or "").strip()
+        try:
+            parsed = urlsplit(raw)
+            host = (parsed.hostname or "").rstrip(".").lower()
+            port = parsed.port
+        except ValueError:
+            errors.append(f"Gate 6: invalid or missing https source URL: {raw}")
+            continue
+        if (
+            not raw.startswith("https://") or parsed.scheme != "https" or not host
+            or parsed.username is not None or parsed.password is not None
+            or any(ch.isspace() or ch == chr(92) or ord(ch) < 32 for ch in raw)
+            or not re.fullmatch(r"[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?", host)
+            or "." not in host or port == 0
+        ):
+            errors.append(f"Gate 6: invalid or missing https source URL: {raw}")
+        decoded = unquote(raw).lower()
+        for domain in sorted(PAUSED_OUTLET_DOMAINS):
+            if host == domain or host.endswith("." + domain) or domain in decoded:
+                errors.append(f"Gate 6: paused or excluded outlet domain {domain}")
+                break
     return errors
+
+
+GENERIC_INTERNAL_TERMS = (
+    "site bot", "reviewer a", "reviewer b", "review bot", "assistant bot",
+    "orchestrator bot", "internal review", "internal note", "review comment",
+    "agent instruction", "owner override", "approval pending", "pending approval",
+)
 
 
 def gate7_public_and_secrets(
@@ -326,19 +466,57 @@ def gate7_public_and_secrets(
 ) -> list[str]:
     """Gate 7: block internal process dialogue, box paths, internal terms, and secrets."""
     errors: list[str] = []
-    if SECRET_PATTERN.search(text or ""):
+    norm = normalise_text(text or "")
+    decoded = _decode_public_text(text or "")
+    joined = normalise_text(re.sub(r"<[^>]+>", "", decoded))
+    variants = list(dict.fromkeys((text or "", decoded, norm, joined)))
+
+    def found(pattern: str, flags: int = 0) -> bool:
+        return any(re.search(pattern, v, flags) for v in variants)
+
+    if any(SECRET_PATTERN.search(v) for v in variants):
         errors.append("Gate 7: secret or private key pattern detected")
-    if re.search(r'(?:^|[\s"(=])/(?:home|Users|var|opt|tmp|cursor|work' + 'space)/[A-Za-z0-9._-]+', text or ''):
+    if found(r'(?:^|[\s"(=>:])/(?:home|Users|var|opt|tmp|cursor|work' + r'space)(?:/[A-Za-z0-9._-]*)?'):
         errors.append("Gate 7: local filesystem path detected in public output")
-    internal_phrase_rx = re.compile(r"\b(?:" + "pm" + r"\s+decision|subject\s+to\s+owner\s+override|drafting\s+note|review\s+chatter)\b", re.I)
-    if internal_phrase_rx.search(text or ""):
+    if found(r'(?:~/|\$HOME\b|\$\{HOME\}|file://)'):
+        errors.append("Gate 7: local filesystem path detected in public output")
+    if found(r"\b(?:" + "pm" + r"\s+decision|subject\s+to\s+owner\s+override|drafting\s+note|review\s+chatter)\b", re.I):
         errors.append("Gate 7: internal process wording detected")
-    low = (text or "").lower()
+    if found(r"\bask-[a-z0-9]{6}\b", re.I):
+        errors.append("Gate 7: request identifier detected in public output")
+    if found(r"\bGO\b(?:[\s:_-]+[A-Z][A-Z0-9]*(?:[-_]\d+)*)?", 0):
+        # The uppercase approval marker is an internal term in every standalone use.
+        errors.append("Gate 7: approval wording detected in public output")
+    if found(r"\b(?:(?:wave|phase)[\s_-]*\d+|pilots?)\b", re.I):
+        errors.append("Gate 7: internal stage wording detected in public output")
+    if found(r"\b(?:RFC|CHG|INC|PRB)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b", re.I):
+        errors.append("Gate 7: change identifier detected in public output")
+    low_variants = [v.casefold() for v in variants]
     for term in internal_terms:
-        t = term.strip().lower()
-        if t and re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", low):
+        t = normalise_text(term).casefold()
+        if t and any(re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", v) for v in low_variants):
             errors.append("Gate 7: internal term detected in public surface")
-    return errors
+    return list(dict.fromkeys(errors))
+
+
+def load_private_lists(repo_root: Path, path: Path | None) -> dict[str, tuple[str, ...]]:
+    """Load private filtering lists from a JSON file outside the repository."""
+    if path is None:
+        return {"internal_terms": (), "private_names": ()}
+    resolved = path.resolve()
+    repo = repo_root.resolve()
+    if resolved == repo or repo in resolved.parents:
+        raise ValueError("Private filtering lists must be stored outside the repository")
+    data = json.loads(resolved.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or set(data) != {"internal_terms", "private_names"}:
+        raise ValueError("Private filtering lists have an invalid structure")
+    result = {}
+    for key in ("internal_terms", "private_names"):
+        values = data[key]
+        if not isinstance(values, list) or any(not isinstance(v, str) or not v.strip() for v in values):
+            raise ValueError("Private filtering lists must contain non-empty strings")
+        result[key] = tuple(values)
+    return result
 
 
 def handle_x_rate_limit(responses: Iterable[int]) -> dict[str, Any]:
@@ -358,65 +536,65 @@ def handle_x_rate_limit(responses: Iterable[int]) -> dict[str, Any]:
     }
 
 
+REFRESH_FIELDS = frozenset({"value", "period", "definition", "value_status", "source_id", "date_checked"})
+
+
+def _normal_change(*reasons: str) -> dict[str, Any]:
+    return {"change_class": "normal_change", "auto_publish": False, "reasons": list(reasons)}
+
+
 def classify_change(
     candidate: dict[str, Any],
     cleared_register: dict[str, Any] | None,
     *,
     timed_out: bool = False,
 ) -> dict[str, Any]:
-    """Classify a candidate update as standard_change or normal_change (fail closed)."""
-    if timed_out or cleared_register is None:
-        return {
-            "change_class": "normal_change",
-            "auto_publish": False,
-            "reasons": ["classifier unavailable or missing cleared register (fail closed)"],
-        }
-
-    reasons: list[str] = []
-    cleared_people = {p.lower() for p in cleared_register.get("named_persons", ())}
-    cleared_labels = dict(cleared_register.get("case_labels", {}))
-    cleared_handles = {h.lstrip("@").lower() for h in cleared_register.get("x_allowlist", ())}
-    cleared_defs = dict(cleared_register.get("metric_definitions", {}))
-
-    for person in candidate.get("named_persons", ()):
-        if person.lower() not in cleared_people:
-            reasons.append("new named natural person")
-
-    for case_id, new_label in candidate.get("case_labels", {}).items():
-        old_label = cleared_labels.get(case_id)
-        if old_label is not None and old_label != new_label:
-            reasons.append(f"label-type change on {case_id}")
-
-    for handle in candidate.get("x_handles", ()):
-        if handle.lstrip("@").lower() not in cleared_handles:
-            reasons.append(f"unallowlisted X handle @{handle.lstrip('@')}")
-
-    if candidate.get("court_judgment_summary"):
-        reasons.append("court-judgment summary")
-
-    if candidate.get("wording_changed"):
-        reasons.append("disclaimer, suppression, X display or estimate-label wording changed")
-
-    for mid, new_def in candidate.get("metric_definitions", {}).items():
-        old_def = cleared_defs.get(mid)
-        if old_def is not None and old_def != new_def:
-            reasons.append(f"definition or period changed for {mid}")
-
-    for hl in candidate.get("x_headlines", ()):
-        if gate3_neutrality_and_labels(hl) or gate1_privacy(hl, private_names=candidate.get("private_names", ())):
-            reasons.append("quoted X headline has restricted framing or private accused person; hold and do not quote")
-
-    for cell in candidate.get("derived_cells", ()):
-        if (cell.get("n") is not None and cell["n"] < 10) or (cell.get("dominant_share") is not None and float(cell["dominant_share"]) >= 0.5):
-            reasons.append("derived small cell or dominance concern")
-
-    fuel = candidate.get("fuel_check")
-    if fuel is not None and abs(float(fuel.get("reported_total_cl", 0)) - float(fuel.get("annexure1_total_cl", 0))) > 0.01:
-        reasons.append("fuel figure does not reconcile with Annexure 1")
-
-    if reasons:
-        return {"change_class": "normal_change", "auto_publish": False, "reasons": reasons}
-    return {"change_class": "standard_change", "auto_publish": True, "reasons": []}
+    """Allow only explicitly approved, same-shape refreshes to publish automatically."""
+    if timed_out or not isinstance(cleared_register, dict) or not isinstance(candidate, dict):
+        return _normal_change("classifier unavailable or missing cleared register (fail closed)")
+    try:
+        if set(candidate) != {"refreshes"}:
+            return _normal_change("change is not an explicitly approved refresh, or has unknown fields")
+        refreshes = candidate["refreshes"]
+        allowed = cleared_register.get("refreshable_metrics")
+        previous = cleared_register.get("metrics")
+        if not isinstance(refreshes, dict) or not refreshes:
+            return _normal_change("missing refresh data")
+        if not isinstance(allowed, (list, tuple, set, frozenset)) or not isinstance(previous, dict):
+            return _normal_change("cleared register does not define approved refreshes")
+        reasons = []
+        for mid, new in refreshes.items():
+            old = previous.get(mid)
+            if mid not in allowed or not isinstance(old, dict):
+                reasons.append(f"metric {mid} is new or not approved for automatic refresh")
+                continue
+            if not isinstance(new, dict) or set(new) != REFRESH_FIELDS or set(old) != REFRESH_FIELDS:
+                reasons.append(f"metric {mid} has missing, renamed or unknown fields")
+                continue
+            if any(not isinstance(v, str) for v in list(new.values()) + list(old.values())):
+                reasons.append(f"metric {mid} has invalid field types")
+                continue
+            for field in ("period", "definition", "value_status", "source_id"):
+                if new[field] != old[field]:
+                    reasons.append(f"metric {mid} changed {field}")
+            # Named claims and qualitative statements always require a separate review.
+            if old["value_status"] not in {"actual", "estimate"} or not re.fullmatch(
+                r"R?-?\d[\d ,]*(?:\.\d+)?(?:%| (?:billion|million|thousand))?", new["value"]
+            ) or not re.fullmatch(
+                r"R?-?\d[\d ,]*(?:\.\d+)?(?:%| (?:billion|million|thousand))?", old["value"]
+            ):
+                reasons.append(f"metric {mid} is not a numeric refresh")
+            old_date = datetime.date.fromisoformat(old["date_checked"])
+            new_date = datetime.date.fromisoformat(new["date_checked"])
+            if new_date < old_date:
+                reasons.append(f"metric {mid} has an earlier checked date")
+            if gate1_privacy(new["value"]) or gate2_taa_confidentiality(text=new["value"]) or gate7_public_and_secrets(new["value"]):
+                reasons.append(f"metric {mid} contains restricted content")
+        if reasons:
+            return _normal_change(*reasons)
+        return {"change_class": "standard_change", "auto_publish": True, "reasons": []}
+    except (TypeError, ValueError, KeyError, AttributeError):
+        return _normal_change("classifier could not read the change (fail closed)")
 
 
 def load_manifest(path: Path) -> dict[str, dict[str, Any]]:

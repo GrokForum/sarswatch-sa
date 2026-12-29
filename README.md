@@ -15,6 +15,8 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 PYTHONPATH=src python3 -m sarswatch.build_site --out build-out
 ```
 
+Set SARSWATCH_PRIVATE_LISTS, or pass --private-lists to the site builder, to use a JSON file stored outside this repository. The file contains two lists of strings, internal_terms and private_names. The build fails if a configured file is missing or is inside the repository. Generic filtering remains active when no file is configured.
+
 ## Licence
 
 - Software: [AGPL-3.0](LICENSE).
