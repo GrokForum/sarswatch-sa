@@ -12,3 +12,5 @@ No website is hosted from this repository.
 
 - Software: [AGPL-3.0](LICENSE).
 - Data and text: [CC BY-SA 4.0](LICENSE-DATA). Third-party material and quotations remain under their own terms.
+
+Changes to this repository are built and tested automatically when a pull request is opened.
