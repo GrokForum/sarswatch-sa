@@ -2,4 +2,5 @@
 
 | Date (SAST) | Change | Result | Rollback |
 | --- | --- | --- | --- |
-| 29 December 2026 | RFC-SARS-001 | Repository created with licence files and pull-request checks. No website hosting. | Initial commit; see [the change record](changes/RFC-SARS-001.md). |
+| 29 December 2026 | RFC-SARS-001 | Repository created with licence files and pull-request checks. No website hosting. | Initial commit `14a727a87552b31e82a1f78f9a29512587822289`; see [the change record](changes/RFC-SARS-001.md). |
+| 29 December 2026 | RFC-SARS-001-core | Added pinned public aggregate data, seven fail-closed validation gates, static site generator, and 30 adversarial/build tests on branch `rfc/sars-001-core`. | Revert to `14a727a87552b31e82a1f78f9a29512587822289`; see [the change record](changes/RFC-SARS-001-core.md). |
