@@ -392,12 +392,18 @@ def _swap_directories(staging: Path, destination: Path) -> None:
         raise
 
 
-def build_site(
-    repo_root: Path,
-    out_dir: Path,
-    *,
-    private_lists: Path | None = None,
-) -> list[Path]:
+OUTPUT_DIRECTORIES = frozenset({
+    "assets", "corrections", "enforcement", "governance", "headlines",
+    "method", "privacy", "tax-base", "where-it-goes",
+})
+OUTPUT_FILES = frozenset(
+    {"index.html", "404.html", "robots.txt", "assets/site.css"}
+    | {name + "/index.html" for name in OUTPUT_DIRECTORIES - {"assets"}}
+)
+
+
+def check_output_directory(repo_root: Path, out_dir: Path, site_repo: Path | None = None) -> None:
+    """Allow only designated output directories and preserve unrelated files."""
     resolved_repo = repo_root.resolve()
     resolved_out = out_dir.resolve()
     if out_dir.is_symlink() or resolved_out == resolved_repo or resolved_out in resolved_repo.parents:
@@ -406,6 +412,63 @@ def build_site(
         first = resolved_out.relative_to(resolved_repo).parts[0]
         if first != "build-out":
             raise ValueError("Output directory inside the repository must be build-out")
+
+    allowed = [resolved_repo / "build-out"]
+    sites = [resolved_repo.parent / "sarswatch-site"]
+    if site_repo is not None:
+        sites.append(Path(site_repo))
+    for site in sites:
+        site_root = Path(site)
+        public = site_root / "public"
+        resolved_public = public.resolve()
+        if site_root.is_symlink() or public.is_symlink():
+            continue
+        if resolved_public == resolved_repo or resolved_repo in resolved_public.parents:
+            continue
+        allowed.append(resolved_public)
+
+    if resolved_out not in allowed:
+        raise ValueError("Output directory must be build-out in this repository or public in the site repository")
+
+    if not out_dir.exists():
+        return
+    if not out_dir.is_dir():
+        raise ValueError("Output directory is not a directory")
+    entries = list(out_dir.rglob("*"))
+    if not entries:
+        return
+    for entry in entries:
+        relative = entry.relative_to(out_dir).as_posix()
+        if entry.is_symlink():
+            raise ValueError("Output directory contains a symbolic link; existing content was preserved")
+        if entry.is_dir():
+            valid = relative in OUTPUT_DIRECTORIES
+        else:
+            valid = entry.is_file() and relative in OUTPUT_FILES
+        if not valid:
+            raise ValueError("Output directory contains other files; existing content was preserved")
+    index = out_dir / "index.html"
+    robots = out_dir / "robots.txt"
+    try:
+        recognised = (
+            index.is_file() and robots.is_file()
+            and '<header><p class="brand"><a href="/">SARS Watch SA</a></p>' in index.read_text(encoding="utf-8")
+            and robots.read_text(encoding="utf-8") == "User-agent: *" + chr(10) + "Disallow: /" + chr(10)
+        )
+    except (OSError, UnicodeError):
+        recognised = False
+    if not recognised:
+        raise ValueError("Output directory is not a previous SARS Watch SA build; existing content was preserved")
+
+
+def build_site(
+    repo_root: Path,
+    out_dir: Path,
+    *,
+    private_lists: Path | None = None,
+    site_repo: Path | None = None,
+) -> list[Path]:
+    check_output_directory(repo_root, out_dir, site_repo)
 
     configured = os.environ.get("SARSWATCH_PRIVATE_LISTS")
     if private_lists is None and configured:
@@ -809,6 +872,8 @@ def build_site(
             if asset_errors:
                 raise ValueError(f"File {relative} failed output gates: {asset_errors}")
 
+        # Check again in case the destination changed during the build.
+        check_output_directory(repo_root, out_dir, site_repo)
         if out_dir.exists():
             _swap_directories(staging, out_dir)
         else:
@@ -825,8 +890,10 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--private-lists", type=Path, default=None,
                         help="JSON file outside the repository containing private filtering lists")
+    parser.add_argument("--site-repo", type=Path, default=None,
+                        help="Site repository whose public directory may be used as output")
     args = parser.parse_args()
-    written = build_site(args.repo, args.out, private_lists=args.private_lists)
+    written = build_site(args.repo, args.out, private_lists=args.private_lists, site_repo=args.site_repo)
     print(f"Built {len(written)} files in {args.out}")
 
 

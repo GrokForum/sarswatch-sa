@@ -8,6 +8,7 @@ import re
 import sys
 import tempfile
 import unittest
+from output_support import PREVIOUS_BUILD, make_previous, target
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -289,8 +290,8 @@ class BuildAndStyleTests(unittest.TestCase):
         shared_text = shared_bytes.decode("utf-8")
 
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "site"
-            build_site(REPO_ROOT, out)
+            out = target(tmp)
+            build_site(REPO_ROOT, out, site_repo=out.parent)
             self.assertEqual((out / "robots.txt").read_text(), "User-agent: *\nDisallow: /\n")
             html_files = sorted(out.rglob("*.html"))
             self.assertEqual(len(html_files), 10)

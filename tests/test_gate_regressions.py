@@ -5,6 +5,7 @@ import os
 import shutil
 import tempfile
 import unittest
+from output_support import PREVIOUS_BUILD, make_previous, target
 from pathlib import Path
 from unittest import mock
 
@@ -27,9 +28,8 @@ class GateRegressionTests(unittest.TestCase):
         self.repo.mkdir()
         for name in ("data", "templates"):
             shutil.copytree(ROOT / name, self.repo / name)
-        self.out = self.base / "site"
-        self.out.mkdir()
-        (self.out / "previous.txt").write_text("previous build", encoding="utf-8")
+        self.out = target(self.base)
+        make_previous(self.out)
         self.manifest = gates.load_manifest(self.repo / "data" / "sources_manifest.json")
 
     def edit_csv(self, name, change):
@@ -49,7 +49,7 @@ class GateRegressionTests(unittest.TestCase):
         path.write_text(json.dumps(data), encoding="utf-8")
 
     def previous(self):
-        self.assertEqual(contents(self.out), {"previous.txt": b"previous build"})
+        self.assertEqual(contents(self.out), PREVIOUS_BUILD)
 
     def blocked(self, pattern=None, **kwargs):
         with self.assertRaisesRegex(ValueError, pattern or ".+"):
@@ -114,7 +114,7 @@ class GateRegressionTests(unittest.TestCase):
             with self.assertRaisesRegex(OSError, "synthetic write failure"):
                 builder.build_site(self.repo, self.out)
         self.previous()
-        self.assertEqual(sorted(p.name for p in self.base.iterdir()), ["repo", "site"])
+        self.assertEqual(sorted(p.name for p in self.base.iterdir()), ["repo", "sarswatch-site"])
 
     def test_swap_failure_preserves_previous_output(self):
         with mock.patch.object(builder, "_swap_directories", side_effect=OSError("synthetic swap failure")):
@@ -125,9 +125,9 @@ class GateRegressionTests(unittest.TestCase):
     def test_success_replaces_complete_output(self):
         written = builder.build_site(self.repo, self.out)
         self.assertTrue(all(p.is_file() and self.out in p.parents for p in written))
-        self.assertFalse((self.out / "previous.txt").exists())
+        self.assertNotEqual((self.out / "index.html").read_bytes(), PREVIOUS_BUILD["index.html"])
         self.assertTrue((self.out / "404.html").is_file())
-        self.assertEqual(sorted(p.name for p in self.base.iterdir()), ["repo", "site"])
+        self.assertEqual(sorted(p.name for p in self.base.iterdir()), ["repo", "sarswatch-site"])
 
     def test_encoded_internal_wording_is_normalised(self):
         zw = "\u200b"

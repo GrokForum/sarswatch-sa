@@ -17,6 +17,8 @@ PYTHONPATH=src python3 -m sarswatch.build_site --out build-out
 
 Set SARSWATCH_PRIVATE_LISTS, or pass --private-lists to the site builder, to use a JSON file stored outside this repository. The file contains two lists of strings, internal_terms and private_names. The build fails if a configured file is missing or is inside the repository. Generic filtering remains active when no file is configured.
 
+The output directory must be build-out in this repository or the public directory of an adjacent sarswatch-site repository. For a site repository at another location, pass --site-repo. The builder refuses to replace a directory containing unrelated files.
+
 ## Licence
 
 - Software: [AGPL-3.0](LICENSE).

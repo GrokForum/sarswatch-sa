@@ -4,6 +4,7 @@ import json
 import shutil
 import tempfile
 import unittest
+from output_support import PREVIOUS_BUILD, make_previous, target
 from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
@@ -39,8 +40,8 @@ class SiteShellTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.out = Path(cls.tmp.name) / "site"
-        builder.build_site(ROOT, cls.out)
+        cls.out = target(cls.tmp.name)
+        builder.build_site(ROOT, cls.out, site_repo=cls.out.parent)
         cls.pages = {p.relative_to(cls.out).as_posix(): p.read_text(encoding="utf-8") for p in cls.out.rglob("*.html")}
 
     @classmethod
@@ -121,16 +122,15 @@ class SiteShellTests(unittest.TestCase):
         original = builder.render_page
         for missing in removals:
             with self.subTest(missing=missing), tempfile.TemporaryDirectory() as tmp:
-                out = Path(tmp) / "site"
-                out.mkdir()
-                (out / "previous.txt").write_text("previous build")
+                out = target(tmp)
+                make_previous(out)
                 def altered(**kwargs):
                     rendered = original(**kwargs)
                     return rendered.replace(missing, "")
                 with mock.patch.object(builder, "render_page", side_effect=altered):
                     with self.assertRaisesRegex(ValueError, "Shell:"):
-                        builder.build_site(ROOT, out)
-                self.assertEqual(snapshot(out), {"previous.txt": b"previous build"})
+                        builder.build_site(ROOT, out, site_repo=out.parent)
+                self.assertEqual(snapshot(out), PREVIOUS_BUILD)
 
     def test_sister_links(self):
         found = set()
@@ -152,7 +152,7 @@ class SiteShellTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = self.copy_repo(tmp)
             before = snapshot(repo)
-            out = Path(tmp) / "output"
+            out = target(tmp)
             builder.build_site(repo, out)
             self.assertEqual(snapshot(out), snapshot(self.out))
             builder.build_site(repo, out)
@@ -206,12 +206,11 @@ class SiteShellTests(unittest.TestCase):
                     rows[0][column] = value
                     writer.writerows(rows)
                 self.assertTrue(builder.check_data_files(repo / "data"))
-                out = Path(tmp) / "site"
-                out.mkdir()
-                (out / "previous.txt").write_text("previous build")
+                out = target(tmp)
+                make_previous(out)
                 with self.assertRaises(ValueError):
                     builder.build_site(repo, out)
-                self.assertEqual(snapshot(out), {"previous.txt": b"previous build"})
+                self.assertEqual(snapshot(out), PREVIOUS_BUILD)
 
     def test_malformed_missing_and_duplicate_data(self):
         for mode in ("short", "long", "empty", "duplicate_header", "missing", "duplicate_source", "bad_time", "unexpected"):
@@ -240,7 +239,7 @@ class SiteShellTests(unittest.TestCase):
                     else:
                         data["sources"][0]["fetched_at_sast"] = "2026-12-29T15:00:00"
                     manifest.write_text(json.dumps(data))
-                out = Path(tmp) / "site"
+                out = target(tmp)
                 with self.assertRaises((ValueError, FileNotFoundError)):
                     builder.build_site(repo, out)
                 self.assertFalse(out.exists())
@@ -254,12 +253,12 @@ class SiteShellTests(unittest.TestCase):
         ]
         for name in names:
             with self.subTest(gate=name), tempfile.TemporaryDirectory() as tmp:
-                out = Path(tmp) / "site"
+                out = target(tmp)
                 with mock.patch.object(builder, name, return_value=["synthetic failure"]):
                     with self.assertRaisesRegex(ValueError, "synthetic failure"):
-                        builder.build_site(ROOT, out)
+                        builder.build_site(ROOT, out, site_repo=out.parent)
                 self.assertFalse(out.exists())
                 with mock.patch.object(builder, name, side_effect=RuntimeError("synthetic error")):
                     with self.assertRaises(RuntimeError):
-                        builder.build_site(ROOT, out)
+                        builder.build_site(ROOT, out, site_repo=out.parent)
                 self.assertFalse(out.exists())

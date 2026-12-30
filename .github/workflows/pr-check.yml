@@ -199,4 +199,4 @@ jobs:
           BUILD_OUT: ${{ runner.temp }}/sarswatch-site-build
         run: |
           PYTHONPATH=src python3 -m unittest discover -s tests -v
-          PYTHONPATH=src python3 -m sarswatch.build_site --out "$BUILD_OUT"
+          PYTHONPATH=src python3 -m sarswatch.build_site --out build-out

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from sarswatch import build_site as builder
 from sarswatch import gates
+from output_support import target
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -12,8 +13,8 @@ class TaxLabelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.out = Path(cls.tmp.name) / "site"
-        builder.build_site(ROOT, cls.out)
+        cls.out = target(cls.tmp.name)
+        builder.build_site(ROOT, cls.out, site_repo=cls.out.parent)
         cls.metrics = {r["metric_id"]: r for r in gates.load_csv(ROOT / "data/metrics.csv")}
 
     @classmethod
