@@ -19,6 +19,14 @@ Set SARSWATCH_PRIVATE_LISTS, or pass --private-lists to the site builder, to use
 
 The output directory must be build-out in this repository or the public directory of an adjacent sarswatch-site repository. For a site repository at another location, pass --site-repo. The builder refuses to replace a directory containing unrelated files.
 
+## Checking for blocked names
+
+Keep the SARS Watch SA blocked-names file outside both public repositories, with one name per line. The same file is used for this repository and the site repository.
+
+    PYTHONPATH=src python3 -m sarswatch.names_check --repo . --blocked-names /path/to/blocked-names.txt --site-dir /path/to/site/public
+
+Add --checker /path/to/checker.py to run an additional checker with that file passed as --names-file. The check fails if the file is missing or empty, or if a blocked name is found. Pass --blocked-names, or set SARSWATCH_BLOCKED_NAMES, to apply the file during a site build. Include the same names in the private filtering lists used for builds. The pull-request workflow checks a separate fixture containing only synthetic names.
+
 ## Licence
 
 - Software: [AGPL-3.0](LICENSE).

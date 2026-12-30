@@ -202,3 +202,7 @@ jobs:
           export SARSWATCH_PRIVATE_LISTS="$RUNNER_TEMP/sarswatch-filtering.json"
           PYTHONPATH=src python3 -m unittest discover -s tests -v
           PYTHONPATH=src python3 -m sarswatch.build_site --out build-out
+      - name: Check repository and generated pages for blocked names
+        run: |
+          cp tests/fixtures/blocked-names.txt "$RUNNER_TEMP/sarswatch-blocked-names.txt"
+          PYTHONPATH=src python3 -m sarswatch.names_check --blocked-names "$RUNNER_TEMP/sarswatch-blocked-names.txt" --site-dir build-out

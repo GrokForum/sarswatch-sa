@@ -17,6 +17,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
+from sarswatch import names_check
 from sarswatch.gates import (
     GENERIC_INTERNAL_TERMS,
     load_private_lists,
@@ -468,6 +469,7 @@ def build_site(
     private_lists: Path | None = None,
     site_repo: Path | None = None,
     dev: bool = False,
+    blocked_names: Path | None = None,
 ) -> list[Path]:
     check_output_directory(repo_root, out_dir, site_repo)
 
@@ -480,6 +482,20 @@ def build_site(
         repo_root, Path(private_lists) if private_lists is not None else None, required=not dev
     )
     private_names = private["private_names"]
+    configured_names = os.environ.get("SARSWATCH_BLOCKED_NAMES")
+    if blocked_names is None and configured_names is not None:
+        blocked_names = Path(configured_names)
+    blocked: tuple[str, ...] = ()
+    if blocked_names is not None:
+        blocked = names_check.load_blocked_names(Path(blocked_names), [repo_root])
+        error_list = []
+        for data_file in sorted((repo_root / "data").rglob("*")):
+            if data_file.is_file() and not data_file.is_symlink():
+                if names_check.find_names(data_file.read_text(encoding="utf-8"), blocked):
+                    error_list.append(f"Gate 1: blocked name detected in {data_file.name}")
+        if error_list:
+            raise ValueError(chr(10).join(error_list))
+        private_names = tuple(private_names) + tuple(blocked)
     internal_terms = GENERIC_INTERNAL_TERMS + private["internal_terms"]
 
     data_errors = check_data_files(repo_root / "data", private_names=private_names, internal_terms=internal_terms)
@@ -825,6 +841,8 @@ def build_site(
                     if key in {"href", "src"} and value and not value.startswith(("/", "#", "mailto:")):
                         errors.extend(gate6_sources_and_paused_outlets([value]))
         LinkParser().feed(rendered)
+        if blocked and names_check.find_names(rendered, blocked):
+            errors.append("Gate 1: blocked name detected in public output")
         return errors
 
     page_paths: dict[str, str] = {}
@@ -899,8 +917,10 @@ def main() -> None:
                         help="Site repository whose public directory may be used as output")
     parser.add_argument("--dev", action="store_true",
                         help="Build a development preview without private filtering lists; do not publish this output")
+    parser.add_argument("--blocked-names", type=Path, default=None,
+                        help="Private blocked-names file outside the repository, one name per line")
     args = parser.parse_args()
-    written = build_site(args.repo, args.out, private_lists=args.private_lists, site_repo=args.site_repo, dev=args.dev)
+    written = build_site(args.repo, args.out, private_lists=args.private_lists, site_repo=args.site_repo, dev=args.dev, blocked_names=args.blocked_names)
     print(f"Built {len(written)} files in {args.out}")
 
 
