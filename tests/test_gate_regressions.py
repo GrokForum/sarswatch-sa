@@ -53,7 +53,7 @@ class GateRegressionTests(unittest.TestCase):
 
     def blocked(self, pattern=None, **kwargs):
         with self.assertRaisesRegex(ValueError, pattern or ".+"):
-            builder.build_site(self.repo, self.out, **kwargs)
+            builder.build_site(self.repo, self.out, **({"dev": True} | kwargs))
         self.previous()
 
     def injected_page(self, text):
@@ -69,7 +69,7 @@ class GateRegressionTests(unittest.TestCase):
             return result
         return mock.patch.object(builder, "render_page", side_effect=render)
 
-    def private_file(self, names=(), terms=()):
+    def private_file(self, names=("Synthetic Example Person",), terms=("Synthetic Internal Phrase",)):
         path = self.base / "private-filter.json"
         path.write_text(json.dumps({"private_names": list(names), "internal_terms": list(terms)}), encoding="utf-8")
         return path
@@ -112,18 +112,18 @@ class GateRegressionTests(unittest.TestCase):
 
         with mock.patch.object(Path, "write_text", fail):
             with self.assertRaisesRegex(OSError, "synthetic write failure"):
-                builder.build_site(self.repo, self.out)
+                builder.build_site(self.repo, self.out, dev=True)
         self.previous()
         self.assertEqual(sorted(p.name for p in self.base.iterdir()), ["repo", "sarswatch-site"])
 
     def test_swap_failure_preserves_previous_output(self):
         with mock.patch.object(builder, "_swap_directories", side_effect=OSError("synthetic swap failure")):
             with self.assertRaisesRegex(OSError, "synthetic swap failure"):
-                builder.build_site(self.repo, self.out)
+                builder.build_site(self.repo, self.out, dev=True)
         self.previous()
 
     def test_success_replaces_complete_output(self):
-        written = builder.build_site(self.repo, self.out)
+        written = builder.build_site(self.repo, self.out, dev=True)
         self.assertTrue(all(p.is_file() and self.out in p.parents for p in written))
         self.assertNotEqual((self.out / "index.html").read_bytes(), PREVIOUS_BUILD["index.html"])
         self.assertTrue((self.out / "404.html").is_file())
@@ -172,7 +172,7 @@ class GateRegressionTests(unittest.TestCase):
         self.edit_csv("sars_releases.csv", lambda rows: rows[-1].update(title="Synthetic Assistant"))
         self.blocked("Gate 7", private_lists=path)
         with self.assertRaises(FileNotFoundError):
-            builder.build_site(self.repo, self.out, private_lists=self.base / "missing.json")
+            builder.build_site(self.repo, self.out, private_lists=self.base / "missing.json", dev=True)
 
     def refresh(self):
         old = {
@@ -260,7 +260,7 @@ class GateRegressionTests(unittest.TestCase):
 
     def test_build_passes_displayed_figures(self):
         with mock.patch.object(builder, "gate5_no_invented_numbers", wraps=gates.gate5_no_invented_numbers) as gate:
-            builder.build_site(self.repo, self.out)
+            builder.build_site(self.repo, self.out, dev=True)
         displayed = [item for call in gate.call_args_list for item in call.kwargs.get("displayed_figures", ())]
         datasets = {item.get("dataset") for item in displayed}
         self.assertTrue({"pit_bands.csv", "ombud_stats.csv", "nugent_tracker.csv"} <= datasets)
@@ -360,7 +360,7 @@ class GateRegressionTests(unittest.TestCase):
         self.blocked("Shared privacy block SHA-256")
 
     def test_pit_percentage_denominator(self):
-        builder.build_site(self.repo, self.out)
+        builder.build_site(self.repo, self.out, dev=True)
         metrics = {r["metric_id"]: r for r in gates.load_csv(self.repo / "data" / "metrics.csv")}
         phrase = "7.7% of the 8 337 861 registered individuals above the tax threshold"
         self.assertIn(phrase, metrics["tb_pit_above_1m"]["notes"])

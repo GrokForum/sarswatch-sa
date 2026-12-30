@@ -41,7 +41,7 @@ class SiteShellTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = target(cls.tmp.name)
-        builder.build_site(ROOT, cls.out, site_repo=cls.out.parent)
+        builder.build_site(ROOT, cls.out, site_repo=cls.out.parent, dev=True)
         cls.pages = {p.relative_to(cls.out).as_posix(): p.read_text(encoding="utf-8") for p in cls.out.rglob("*.html")}
 
     @classmethod
@@ -129,7 +129,7 @@ class SiteShellTests(unittest.TestCase):
                     return rendered.replace(missing, "")
                 with mock.patch.object(builder, "render_page", side_effect=altered):
                     with self.assertRaisesRegex(ValueError, "Shell:"):
-                        builder.build_site(ROOT, out, site_repo=out.parent)
+                        builder.build_site(ROOT, out, site_repo=out.parent, dev=True)
                 self.assertEqual(snapshot(out), PREVIOUS_BUILD)
 
     def test_sister_links(self):
@@ -153,16 +153,16 @@ class SiteShellTests(unittest.TestCase):
             repo = self.copy_repo(tmp)
             before = snapshot(repo)
             out = target(tmp)
-            builder.build_site(repo, out)
+            builder.build_site(repo, out, dev=True)
             self.assertEqual(snapshot(out), snapshot(self.out))
-            builder.build_site(repo, out)
+            builder.build_site(repo, out, dev=True)
             self.assertEqual(snapshot(out), snapshot(self.out))
             self.assertEqual(snapshot(repo), before)
             for name in ("LICENSE", "LICENSE-DATA", "COMMERCIAL.md", "README.md", "changes", ".github"):
                 self.assertFalse((out / name).exists())
             for unsafe in (repo, repo.parent, repo / "data", repo / "src" / "nested", repo / ".github"):
                 with self.assertRaisesRegex(ValueError, "Output directory"):
-                    builder.build_site(repo, unsafe)
+                    builder.build_site(repo, unsafe, dev=True)
             self.assertEqual(snapshot(repo), before)
 
     def test_licences_and_account_wording(self):
@@ -209,7 +209,7 @@ class SiteShellTests(unittest.TestCase):
                 out = target(tmp)
                 make_previous(out)
                 with self.assertRaises(ValueError):
-                    builder.build_site(repo, out)
+                    builder.build_site(repo, out, dev=True)
                 self.assertEqual(snapshot(out), PREVIOUS_BUILD)
 
     def test_malformed_missing_and_duplicate_data(self):
@@ -241,7 +241,7 @@ class SiteShellTests(unittest.TestCase):
                     manifest.write_text(json.dumps(data))
                 out = target(tmp)
                 with self.assertRaises((ValueError, FileNotFoundError)):
-                    builder.build_site(repo, out)
+                    builder.build_site(repo, out, dev=True)
                 self.assertFalse(out.exists())
 
     def test_each_output_gate_blocks_the_build(self):
@@ -256,9 +256,9 @@ class SiteShellTests(unittest.TestCase):
                 out = target(tmp)
                 with mock.patch.object(builder, name, return_value=["synthetic failure"]):
                     with self.assertRaisesRegex(ValueError, "synthetic failure"):
-                        builder.build_site(ROOT, out, site_repo=out.parent)
+                        builder.build_site(ROOT, out, site_repo=out.parent, dev=True)
                 self.assertFalse(out.exists())
                 with mock.patch.object(builder, name, side_effect=RuntimeError("synthetic error")):
                     with self.assertRaises(RuntimeError):
-                        builder.build_site(ROOT, out, site_repo=out.parent)
+                        builder.build_site(ROOT, out, site_repo=out.parent, dev=True)
                 self.assertFalse(out.exists())

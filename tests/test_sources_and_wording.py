@@ -14,7 +14,7 @@ class SourceAndWordingTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         out = target(cls.tmp.name)
-        build_site(ROOT, out, site_repo=out.parent)
+        build_site(ROOT, out, site_repo=out.parent, dev=True)
         cls.pages = {p.relative_to(out).as_posix(): p.read_text(encoding="utf-8") for p in out.rglob("*.html")}
         cls.manifest = load_manifest(ROOT / "data" / "sources_manifest.json")
 

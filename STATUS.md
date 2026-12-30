@@ -11,3 +11,4 @@
 | 30 December 2026 | RFC-SARS-008 | Correct enforcement definition and decode release title. | Forward revert of this change; see [the change record](changes/RFC-SARS-008.md). |
 | 30 December 2026 | RFC-SARS-006 | Test timeout handling with a valid refresh. | Forward revert of this change; see [the change record](changes/RFC-SARS-006.md). |
 | 30 December 2026 | RFC-SARS-005 | Restrict site output to designated directories. | Forward revert of this change; see [the change record](changes/RFC-SARS-005.md). |
+| 30 December 2026 | RFC-SARS-003 | Require private filtering lists for standard builds. | Forward revert of this change; see [the change record](changes/RFC-SARS-003.md). |

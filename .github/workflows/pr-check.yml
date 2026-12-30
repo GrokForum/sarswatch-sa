@@ -198,5 +198,7 @@ jobs:
         env:
           BUILD_OUT: ${{ runner.temp }}/sarswatch-site-build
         run: |
+          cp tests/fixtures/filtering.json "$RUNNER_TEMP/sarswatch-filtering.json"
+          export SARSWATCH_PRIVATE_LISTS="$RUNNER_TEMP/sarswatch-filtering.json"
           PYTHONPATH=src python3 -m unittest discover -s tests -v
           PYTHONPATH=src python3 -m sarswatch.build_site --out build-out

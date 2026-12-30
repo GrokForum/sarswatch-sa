@@ -291,7 +291,7 @@ class BuildAndStyleTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             out = target(tmp)
-            build_site(REPO_ROOT, out, site_repo=out.parent)
+            build_site(REPO_ROOT, out, site_repo=out.parent, dev=True)
             self.assertEqual((out / "robots.txt").read_text(), "User-agent: *\nDisallow: /\n")
             html_files = sorted(out.rglob("*.html"))
             self.assertEqual(len(html_files), 10)

@@ -467,13 +467,18 @@ def build_site(
     *,
     private_lists: Path | None = None,
     site_repo: Path | None = None,
+    dev: bool = False,
 ) -> list[Path]:
     check_output_directory(repo_root, out_dir, site_repo)
 
     configured = os.environ.get("SARSWATCH_PRIVATE_LISTS")
-    if private_lists is None and configured:
+    if private_lists is None and configured is not None:
+        if not configured.strip():
+            raise ValueError("Private filtering lists are required for this build")
         private_lists = Path(configured)
-    private = load_private_lists(repo_root, Path(private_lists) if private_lists is not None else None)
+    private = load_private_lists(
+        repo_root, Path(private_lists) if private_lists is not None else None, required=not dev
+    )
     private_names = private["private_names"]
     internal_terms = GENERIC_INTERNAL_TERMS + private["internal_terms"]
 
@@ -892,8 +897,10 @@ def main() -> None:
                         help="JSON file outside the repository containing private filtering lists")
     parser.add_argument("--site-repo", type=Path, default=None,
                         help="Site repository whose public directory may be used as output")
+    parser.add_argument("--dev", action="store_true",
+                        help="Build a development preview without private filtering lists; do not publish this output")
     args = parser.parse_args()
-    written = build_site(args.repo, args.out, private_lists=args.private_lists, site_repo=args.site_repo)
+    written = build_site(args.repo, args.out, private_lists=args.private_lists, site_repo=args.site_repo, dev=args.dev)
     print(f"Built {len(written)} files in {args.out}")
 
 

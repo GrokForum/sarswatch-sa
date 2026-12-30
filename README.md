@@ -15,7 +15,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 PYTHONPATH=src python3 -m sarswatch.build_site --out build-out
 ```
 
-Set SARSWATCH_PRIVATE_LISTS, or pass --private-lists to the site builder, to use a JSON file stored outside this repository. The file contains two lists of strings, internal_terms and private_names. The build fails if a configured file is missing or is inside the repository. Generic filtering remains active when no file is configured.
+Set SARSWATCH_PRIVATE_LISTS, or pass --private-lists to the site builder, to use a JSON file stored outside this repository. The file contains two lists of strings, internal_terms and private_names. The default build is the one used for publication preparation. It fails if the file is not configured, missing, unreadable or inside the repository, or if either list is empty. For a local preview only, --dev allows a build without this file; do not publish development output. Generic filtering remains active in both modes. The pull-request workflow uses the synthetic fixture in tests/fixtures/filtering.json.
 
 The output directory must be build-out in this repository or the public directory of an adjacent sarswatch-site repository. For a site repository at another location, pass --site-repo. The builder refuses to replace a directory containing unrelated files.
 
