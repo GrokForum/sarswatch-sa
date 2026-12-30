@@ -134,7 +134,7 @@ jobs:
 
           class RepositoryTests(unittest.TestCase):
               def test_required_files(self):
-                  for p in ["README.md", "LICENSE", "LICENSE-DATA", "STATUS.md",
+                  for p in ["README.md", "LICENSE", "LICENSE-DATA", "COMMERCIAL.md", "STATUS.md",
                             ".github/CODEOWNERS", ".github/workflows/pr-check.yml",
                             ]:
                       with self.subTest(path=p):
@@ -150,6 +150,9 @@ jobs:
               def test_licences(self):
                   self.assertIn("GNU AFFERO GENERAL PUBLIC LICENSE", Path("LICENSE").read_text())
                   self.assertIn("Attribution-ShareAlike 4.0 International", Path("LICENSE-DATA").read_text())
+                  commercial = Path("COMMERCIAL.md").read_text()
+                  self.assertIn("written agreement", commercial)
+                  self.assertIn("privacy@grokforum.site", commercial)
 
               def test_workflow_ownership(self):
                   rules = [line.split() for line in Path(".github/CODEOWNERS").read_text().splitlines()
@@ -177,7 +180,7 @@ jobs:
                   for p in files:
                       rel = p.relative_to(out)
                       self.assertNotIn(rel.parts[0], {"changes", "data", ".github", ".git"})
-                      self.assertNotIn(p.name, {"STATUS.md", "README.md", "CNAME", "INDICATORS.csv", "X_HEADLINE_REGISTER.csv"})
+                      self.assertNotIn(p.name, {"STATUS.md", "README.md", "LICENSE", "LICENSE-DATA", "COMMERCIAL.md", "CODEOWNERS", "CNAME", "INDICATORS.csv", "X_HEADLINE_REGISTER.csv"})
                   pages = [p for p in files if p.suffix.lower() == ".html"]
                   if pages:
                       self.assertEqual((out / "robots.txt").read_text(), "User-agent: *\nDisallow: /\n")
@@ -191,3 +194,9 @@ jobs:
           if __name__ == "__main__":
               unittest.main(verbosity=2)
           PY
+      - name: Run gate and build test suite
+        env:
+          BUILD_OUT: ${{ runner.temp }}/sarswatch-site-build
+        run: |
+          PYTHONPATH=src python3 -m unittest discover -s tests -v
+          PYTHONPATH=src python3 -m sarswatch.build_site --out "$BUILD_OUT"

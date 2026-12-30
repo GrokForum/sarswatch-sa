@@ -1,0 +1,100 @@
+{
+  "sources": [
+    {
+      "id": "sars_2026_revenue",
+      "url": "https://www.sars.gov.za/media-release/sars-crosses-historic-r2-trillion-mark-in-net-revenue-collection-in-our-democracy/",
+      "http_status": 200,
+      "bytes": 272603,
+      "sha256": "1a9caec6cff639ecc3dee9a0849c02dd223ebcfe01a016bd05759d6d0fc01828",
+      "fetched_at_sast": "2026-12-29T15:49:49+02:00"
+    },
+    {
+      "id": "sars_2026_taxstats_release",
+      "url": "https://www.sars.gov.za/media-release/release-of-the-annual-2026-tax-statistics-by-national-treasury-and-sars/",
+      "http_status": 200,
+      "bytes": 266917,
+      "sha256": "0834ce33cfc284c766c8851a88b29b47d8911f1722890a6228dad83d48a05306",
+      "fetched_at_sast": "2026-12-29T15:49:49+02:00"
+    },
+    {
+      "id": "treasury_budget_2026_ch4",
+      "url": "https://www.treasury.gov.za/documents/National%20Budget/2026/review/Chapter%204.pdf",
+      "http_status": 200,
+      "bytes": 341974,
+      "sha256": "f874bad9e98e8916b7d1d3a21b3f2879c43c5709f267286bec6a0d82473a8355",
+      "fetched_at_sast": "2026-12-29T15:49:49+02:00"
+    },
+    {
+      "id": "pmg_nw4740",
+      "url": "https://pmg.org.za/committee-question/40326/",
+      "http_status": 200,
+      "bytes": 34543,
+      "sha256": "37b8078f20f60e989dcb115dafb4149d6f378fb2210a9f4e92b2726d49cc9e69",
+      "fetched_at_sast": "2026-12-29T15:49:53+02:00"
+    },
+    {
+      "id": "pmg_nw1165",
+      "url": "https://pmg.org.za/committee-question/36692",
+      "http_status": 200,
+      "bytes": 26624,
+      "sha256": "46d4a9f2f9c2304d0879efd923d5f5206e155edf32ee163c48728a63ade93eed",
+      "fetched_at_sast": "2026-12-29T15:49:54+02:00"
+    },
+    {
+      "id": "sars_track_and_trace",
+      "url": "https://www.sars.gov.za/latest-news/media-release-sars-advances-track-and-trace-to-enhance-modernisation/",
+      "http_status": 200,
+      "bytes": 260315,
+      "sha256": "c2650e54631149dcedf29263e4afc9ed751852ad1f21eac2a349771ac8045d7c",
+      "fetched_at_sast": "2026-12-29T15:49:56+02:00"
+    },
+    {
+      "id": "sars_annual_reports_index",
+      "url": "https://www.sars.gov.za/about/annual-reports-strategic-plans/",
+      "http_status": 200,
+      "bytes": 292923,
+      "sha256": "7ebac9b766f2f716e76bdda50d63460384f90e743e9b4ad1d764297b54a21847",
+      "fetched_at_sast": "2026-12-29T15:49:57+02:00"
+    },
+    {
+      "id": "sars_media_releases",
+      "url": "https://www.sars.gov.za/media/media-releases/",
+      "http_status": 200,
+      "bytes": 300656,
+      "sha256": "5c1df28ce578d7faa8bf33a3288deee3bc962e0c960120fadfca2fd13d437536",
+      "fetched_at_sast": "2026-12-29T15:49:57+02:00"
+    },
+    {
+      "id": "presidency_nugent_report",
+      "url": "https://www.thepresidency.gov.za/sites/default/files/2022-05/SARS%20Commission%20Final%20Report_0.pdf",
+      "http_status": 200,
+      "bytes": 1546406,
+      "sha256": "3e8ca1e1bdf1691a2e45b5db16ac814f51dabf8ffaea268f6ba211dd1391912a",
+      "fetched_at_sast": "2026-12-29T15:49:57+02:00"
+    },
+    {
+      "id": "pmg_oto_ar_2025_26",
+      "url": "https://static.pmg.org.za/TAX_OMBUD_-_Annual_Report_2025-26.pdf",
+      "http_status": 200,
+      "bytes": 8364400,
+      "sha256": "71c0b2e5c0f9fc9d30bd4848bf867a7b30622df732721014af76586bc6b53e41",
+      "fetched_at_sast": "2026-12-29T15:49:59+02:00"
+    },
+    {
+      "id": "oto_systemic_issues",
+      "url": "https://www.taxombud.gov.za/systemic-issues/",
+      "http_status": 200,
+      "bytes": 83410,
+      "sha256": "7ab4dd5cc58a68b31649dd63219f4e57c3cbd574e80c2e166a2db12294d8e262",
+      "fetched_at_sast": "2026-12-29T15:50:00+02:00"
+    },
+    {
+      "id": "sars_2026_taxstats_main",
+      "url": "https://www.sars.gov.za/wp-content/uploads/Docs/TaxStats/2026TaxStats/2026-Tax-Statistics-Main-document.pdf",
+      "http_status": 200,
+      "bytes": 37162588,
+      "sha256": "3b3c3330f7c9a392913812e86b574d0a03942d999a1c226bfbf472d969cfee89",
+      "fetched_at_sast": "2026-12-29T15:52:30+02:00"
+    }
+  ]
+}
