@@ -23,7 +23,7 @@ class BlockedNamesTests(unittest.TestCase):
         self.base = Path(self.tmp.name)
         self.repo = self.base / "repo"
         self.repo.mkdir()
-        for name in ("data", "templates"):
+        for name in ("data", "templates", "source-extracts"):
             shutil.copytree(ROOT / name, self.repo / name)
         subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
         self.git("add", "-A")

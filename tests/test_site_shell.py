@@ -51,7 +51,7 @@ class SiteShellTests(unittest.TestCase):
     def copy_repo(self, tmp):
         dest = Path(tmp) / "repo"
         dest.mkdir()
-        for name in ("data", "templates", "src", "tests", "changes", ".github"):
+        for name in ("data", "templates", "source-extracts", "src", "tests", "changes", ".github"):
             shutil.copytree(ROOT / name, dest / name)
         for name in ("LICENSE", "LICENSE-DATA", "COMMERCIAL.md", "README.md", "STATUS.md"):
             shutil.copyfile(ROOT / name, dest / name)

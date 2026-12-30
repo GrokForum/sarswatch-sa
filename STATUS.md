@@ -13,3 +13,4 @@
 | 30 December 2026 | RFC-SARS-005 | Restrict site output to designated directories. | Forward revert of this change; see [the change record](changes/RFC-SARS-005.md). |
 | 30 December 2026 | RFC-SARS-003 | Require private filtering lists for standard builds. | Forward revert of this change; see [the change record](changes/RFC-SARS-003.md). |
 | 30 December 2026 | RFC-SARS-004 | Add blocked-names checks for repositories and site builds. | Forward revert of this change; see [the change record](changes/RFC-SARS-004.md). |
+| 30 December 2026 | RFC-SARS-007 | Verify recorded and displayed figures against source extracts. | Forward revert of this change; see [the change record](changes/RFC-SARS-007.md). |

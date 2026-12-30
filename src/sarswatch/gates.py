@@ -338,6 +338,8 @@ def gate5_no_invented_numbers(
     *,
     displayed_figures: Iterable[dict[str, Any]] = (),
     fuel_check: dict[str, Any] | None = None,
+    source_evidence: dict[str, Any] | None = None,
+    evidence_datasets: dict[str, list[dict[str, str]]] | None = None,
 ) -> list[str]:
     """Gate 5: every figure must be backed by pinned CSV + source SHA-256, with period and status."""
     errors: list[str] = []
@@ -408,6 +410,12 @@ def gate5_no_invented_numbers(
                 errors.append(f"Gate 5: displayed figure '{val}' is missing its period")
             if item.get("is_estimate") and "estimate" not in (item.get("label") or "").lower():
                 errors.append(f"Gate 5: estimate figure '{val}' is not labelled as an estimate")
+
+    if source_evidence is not None:
+        from sarswatch.source_evidence import check_source_evidence
+        evidence_data = dict(evidence_datasets or {})
+        evidence_data["metrics.csv"] = metric_rows
+        errors.extend(check_source_evidence(source_evidence, evidence_data, manifest_by_id))
 
     if fuel_check is not None:
         reported = float(fuel_check.get("reported_total_cl", 0.0))

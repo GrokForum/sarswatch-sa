@@ -1,0 +1,2066 @@
+{
+  "extracts": {
+    "net_revenue": {
+      "source_id": "sars_2026_revenue",
+      "source_sha256": "1a9caec6cff639ecc3dee9a0849c02dd223ebcfe01a016bd05759d6d0fc01828",
+      "page": null,
+      "location": "Web page",
+      "text": "SARS collected net revenue of R2 010.3 billion",
+      "sha256": "d84cf30b6f9fe250072f5c8a274a6f324b7f50632d2cb706cad6c89f00a0ac38"
+    },
+    "tax_gdp": {
+      "source_id": "sars_2026_taxstats_release",
+      "source_sha256": "0834ce33cfc284c766c8851a88b29b47d8911f1722890a6228dad83d48a05306",
+      "page": null,
+      "location": "Web page",
+      "text": "with a tax-to-GDP ratio of 24.6%",
+      "sha256": "8fc93a8be80660d2a3378248ce755fe4abea1504e8235d8e6dcb597291971eeb"
+    },
+    "pit_share": {
+      "source_id": "sars_2026_taxstats_release",
+      "source_sha256": "0834ce33cfc284c766c8851a88b29b47d8911f1722890a6228dad83d48a05306",
+      "page": null,
+      "location": "Web page",
+      "text": "Personal Income Tax (PIT) remains the largest contributor to tax revenue with a contribution share of 39.5%.",
+      "sha256": "9ae1a6c1f53fbc08a3390f918a75329c3b83636482178299e0af844f3d788081"
+    },
+    "paye": {
+      "source_id": "sars_2026_revenue",
+      "source_sha256": "1a9caec6cff639ecc3dee9a0849c02dd223ebcfe01a016bd05759d6d0fc01828",
+      "page": null,
+      "location": "Web page",
+      "text": "PAYE collections totalled R767.0 billion",
+      "sha256": "8d3f6e00a16f138d767c79729c8fc2ba4363480ab5f2edf485fb3c077d78664c"
+    },
+    "pit_register": {
+      "source_id": "sars_2026_taxstats_release",
+      "source_sha256": "0834ce33cfc284c766c8851a88b29b47d8911f1722890a6228dad83d48a05306",
+      "page": null,
+      "location": "Web page",
+      "text": "but improved by 3.8% to 27.1 million as at 31 March 2026. The number of individuals expected to submit Income Tax returns was 10.1 million for the 2025 tax year.",
+      "sha256": "feef0268208d8bb2802f67d55f4f8bf55d3662414aa0ed6f8f7251cd8b29a64b"
+    },
+    "pit_row_1": {
+      "source_id": "treasury_budget_2026_ch4",
+      "source_sha256": "f874bad9e98e8916b7d1d3a21b3f2879c43c5709f267286bec6a0d82473a8355",
+      "page": 9,
+      "location": "PDF page 9 (printed page 39), Table 4.5",
+      "text": "1 5 911 034 – 255.4 – – – – R0 - R99",
+      "sha256": "cdcd9546774b5e5e9eebba8c9f6021aefa3717c4df6efa73835ddea9070b12ba"
+    },
+    "pit_row_2": {
+      "source_id": "treasury_budget_2026_ch4",
+      "source_sha256": "f874bad9e98e8916b7d1d3a21b3f2879c43c5709f267286bec6a0d82473a8355",
+      "page": 9,
+      "location": "PDF page 9 (printed page 39), Table 4.5",
+      "text": "R99 - R150 2 082 136 25.0 248.6 6.7 15.7 1.8 -1.1 8.1 14.5 1.7",
+      "sha256": "11417757bb236b17a4d3666f8b1eb5668f51f70479e1a1c20ee4f58fc4508134"
+    },
+    "pit_row_3": {
+      "source_id": "treasury_budget_2026_ch4",
+      "source_sha256": "f874bad9e98e8916b7d1d3a21b3f2879c43c5709f267286bec6a0d82473a8355",
+      "page": 9,
+      "location": "PDF page 9 (printed page 39), Table 4.5",
+      "text": "R150 - R250 1 490 061 17.9 290.9 7.8 22.1 2.6 -0.9 6.9 21.2 2.5",
+      "sha256": "e74c2f5791c0b0f23e5fd4ff55605688501ecdeb3de6f323ed9ff22111b90711"
+    },
+    "pit_row_4": {
+      "source_id": "treasury_budget_2026_ch4",
+      "source_sha256": "f874bad9e98e8916b7d1d3a21b3f2879c43c5709f267286bec6a0d82473a8355",
+      "page": 9,
+      "location": "PDF page 9 (printed page 39), Table 4.5",
+      "text": "R250 - R350 1 182 539 14.2 352.5 9.4 45.1 5.2 -1.5 10.9 43.6 5.2",
+      "sha256": "8128438a933982fdec8709038494580a0fe223626d31451e4492002f5aa96143"
+    },
+    "pit_row_5": {
+      "source_id": "treasury_budget_2026_ch4",
+      "source_sha256": "f874bad9e98e8916b7d1d3a21b3f2879c43c5709f267286bec6a0d82473a8355",
+      "page": 9,
+      "location": "PDF page 9 (printed page 39), Table 4.5",
+      "text": "R350 - R500 1 378 140 16.5 585.2 15.7 99.1 11.5 -2.4 17.7 96.6 11.4",
+      "sha256": "0388b93c67049743166a9fe6ad8dbd39b8890fdfb04e203c1b43c0005ea8ad5d"
+    },
+    "pit_row_6": {
+      "source_id": "treasury_budget_2026_ch4",
+      "source_sha256": "f874bad9e98e8916b7d1d3a21b3f2879c43c5709f267286bec6a0d82473a8355",
+      "page": 9,
+      "location": "PDF page 9 (printed page 39), Table 4.5",
+      "text": "R500 - R750 1 136 023 13.6 694.9 18.6 152.3 17.7 -3.2 23.2 149.1 17.7",
+      "sha256": "21e04970903ac2fe4accc96c9091f4fe16516844bf613fa85cb00e1668b01776"
+    },
+    "pit_row_7": {
+      "source_id": "treasury_budget_2026_ch4",
+      "source_sha256": "f874bad9e98e8916b7d1d3a21b3f2879c43c5709f267286bec6a0d82473a8355",
+      "page": 9,
+      "location": "PDF page 9 (printed page 39), Table 4.5",
+      "text": "R750 - R1 000 423 786 5.1 368.1 9.9 99.4 11.6 -1.6 11.4 97.9 11.6",
+      "sha256": "539a69c62c0ced413ab5f63b05dd886a7f34ecd108e103963a0c681a0e2c9a2d"
+    },
+    "pit_row_8": {
+      "source_id": "treasury_budget_2026_ch4",
+      "source_sha256": "f874bad9e98e8916b7d1d3a21b3f2879c43c5709f267286bec6a0d82473a8355",
+      "page": 9,
+      "location": "PDF page 9 (printed page 39), Table 4.5",
+      "text": "R1 000 - R1 500 377 415 4.5 454.2 12.2 140.8 16.4 -1.5 11.0 139.3 16.5",
+      "sha256": "52765da43dc9180c36e5d624e42a02ddf927346829695e822b83505fe0858c91"
+    },
+    "pit_row_9": {
+      "source_id": "treasury_budget_2026_ch4",
+      "source_sha256": "f874bad9e98e8916b7d1d3a21b3f2879c43c5709f267286bec6a0d82473a8355",
+      "page": 9,
+      "location": "PDF page 9 (printed page 39), Table 4.5",
+      "text": "R1 500 + 267 761 3.2 741.7 19.9 284.1 33.1 -1.5 10.8 282.6 33.4",
+      "sha256": "bcb4a1f5c30b395db252791ba4382cb2b570748ce31ea1c42c9c71395a2e7c2b"
+    },
+    "pit_row_10": {
+      "source_id": "treasury_budget_2026_ch4",
+      "source_sha256": "f874bad9e98e8916b7d1d3a21b3f2879c43c5709f267286bec6a0d82473a8355",
+      "page": 9,
+      "location": "PDF page 9 (printed page 39), Table 4.5",
+      "text": "Total 8 337 861 100.0 3 736.1 100.0 858.6 100.0 -13.7 100.0 844.8 100.0",
+      "sha256": "fa91064e29582dab77759ac631d4dacffa7425c8ec3d1bb49d00e9f2a637d31e"
+    },
+    "pit_row_11": {
+      "source_id": "treasury_budget_2026_ch4",
+      "source_sha256": "f874bad9e98e8916b7d1d3a21b3f2879c43c5709f267286bec6a0d82473a8355",
+      "page": 9,
+      "location": "PDF page 9 (printed page 39), Table 4.5",
+      "text": "Grand total 14 248 895 3 991.5 858.6 -13.7 844.8",
+      "sha256": "1e5aa0e55a264997d1e765b49c6ef1ceb213614257cc43bdbaf9ab92d0c67b9d"
+    },
+    "cit_concentration": {
+      "source_id": "sars_2026_taxstats_release",
+      "source_sha256": "0834ce33cfc284c766c8851a88b29b47d8911f1722890a6228dad83d48a05306",
+      "page": null,
+      "location": "Web page",
+      "text": "638 large companies (0.2% of the companies with positive taxable income) each had taxable income of more than R200 million and together were liable for 56.2% of the CIT assessed.",
+      "sha256": "a4f3a06046c90be71000c917de55e008f902730fad82a3d08546eaedfb2a3d50"
+    },
+    "cit_provisional": {
+      "source_id": "sars_2026_revenue",
+      "source_sha256": "1a9caec6cff639ecc3dee9a0849c02dd223ebcfe01a016bd05759d6d0fc01828",
+      "page": null,
+      "location": "Web page",
+      "text": "CIT provisional tax collections amounted to R355.5 billion",
+      "sha256": "044ea8609dd555988544e3d8745a6f75ffc90c927612f8081dea9bd06113ecbf"
+    },
+    "vat_vendors": {
+      "source_id": "sars_2026_taxstats_main",
+      "source_sha256": "3b3c3330f7c9a392913812e86b574d0a03942d999a1c226bfbf472d969cfee89",
+      "page": 25,
+      "location": "PDF page 25",
+      "text": "500 754 (57.1%) of the 877 210 registered VAT vendors were active.",
+      "sha256": "c87c5362cd0c8013ae9dfafa171d599bfbd1439af2a532ea83a8360045980693"
+    },
+    "vat_companies": {
+      "source_id": "sars_2026_taxstats_main",
+      "source_sha256": "3b3c3330f7c9a392913812e86b574d0a03942d999a1c226bfbf472d969cfee89",
+      "page": 268,
+      "location": "PDF page 268",
+      "text": "In 2025/26, 83.1% of active VAT vendors were companies and close corporations. They contributed 93.9% to Domestic VAT payments",
+      "sha256": "ce64edd9e4d1f84ad96c6f097499670199e013a1f71ea053b5ac50ea31bb8fda"
+    },
+    "vat_total": {
+      "source_id": "sars_2026_taxstats_main",
+      "source_sha256": "3b3c3330f7c9a392913812e86b574d0a03942d999a1c226bfbf472d969cfee89",
+      "page": 261,
+      "location": "PDF page 261",
+      "text": "Domestic VAT, the largest component of net VAT, amounted to R604.0 billion",
+      "sha256": "1228cef38116cdf047d586cbb6ba1887a45023feae09c6ac43e01606e170970c"
+    },
+    "compliance": {
+      "source_id": "sars_2026_taxstats_release",
+      "source_sha256": "0834ce33cfc284c766c8851a88b29b47d8911f1722890a6228dad83d48a05306",
+      "page": null,
+      "location": "Web page",
+      "text": "SARS secured R319.2 billion from compliance activities",
+      "sha256": "fe304e1511f5c7edf1611b91263f8d606116be0f0d18cf7d5f04da269bf2a044"
+    },
+    "illicit": {
+      "source_id": "sars_2026_revenue",
+      "source_sha256": "1a9caec6cff639ecc3dee9a0849c02dd223ebcfe01a016bd05759d6d0fc01828",
+      "page": null,
+      "location": "Web page",
+      "text": "SARS estimates that the fiscus loses well over R100 billion in revenue each year to the illicit economy.",
+      "sha256": "66b5c1283af2c250c9e51dceaca7eb7ce6702cb6d07f5c5e40e23d20896d6265"
+    },
+    "informal": {
+      "source_id": "pmg_nw4740",
+      "source_sha256": "37b8078f20f60e989dcb115dafb4149d6f378fb2210a9f4e92b2726d49cc9e69",
+      "page": null,
+      "location": "Web page",
+      "text": "the registration of 21,890 previously unregistered taxpayers in the informal economy, that contributed R314 million in revenue.",
+      "sha256": "c523b863520842205a59147d72a94f1a02c7d52bb2547d46786243fde4d241d5"
+    },
+    "vat_threshold": {
+      "source_id": "pmg_nw1165",
+      "source_sha256": "46d4a9f2f9c2304d0879efd923d5f5206e155edf32ee163c48728a63ade93eed",
+      "page": null,
+      "location": "Web page",
+      "text": "a total of 11,988 taxpayers exceeding the VAT threshold were identified",
+      "sha256": "76afb001869ac247311ad0057818cd870429400c775bf8acc4ce7ae2e907ae65"
+    },
+    "customs": {
+      "source_id": "pmg_nw4740",
+      "source_sha256": "37b8078f20f60e989dcb115dafb4149d6f378fb2210a9f4e92b2726d49cc9e69",
+      "page": null,
+      "location": "Web page",
+      "text": "10 142 customs seizures valued at R6.3 billion, 281 330 customs inspections and 1 477 post-clearance audits",
+      "sha256": "089417a0511f455c981a690a935456406076a986a7d70871c1774d66ea7c3a2f"
+    },
+    "five_year": {
+      "source_id": "pmg_nw4740",
+      "source_sha256": "37b8078f20f60e989dcb115dafb4149d6f378fb2210a9f4e92b2726d49cc9e69",
+      "page": null,
+      "location": "Web page",
+      "text": "five-year enforcement outcomes of R20.1 billion in cash collected, R1.3 billion in refund savings, R22.2 billion in illicit goods detained and revenue leakages prevented",
+      "sha256": "028cdda5e191cca9b86def09fb06d2364a2fd82645fede8d21de6b3328a4ec2e"
+    },
+    "budget": {
+      "source_id": "sars_2026_revenue",
+      "source_sha256": "1a9caec6cff639ecc3dee9a0849c02dd223ebcfe01a016bd05759d6d0fc01828",
+      "page": null,
+      "location": "Web page",
+      "text": "revenue collections result is R24.7 billion higher than estimated a year ago as announced by the Minister at Budget 2025.",
+      "sha256": "68108ab813b259c4ab9764af6e723b0be92682bf7a54b31b80c5bf6df75c9414"
+    },
+    "cost": {
+      "source_id": "sars_2026_taxstats_main",
+      "source_sha256": "3b3c3330f7c9a392913812e86b574d0a03942d999a1c226bfbf472d969cfee89",
+      "page": 25,
+      "location": "PDF page 25",
+      "text": "The cost ratio of revenue collection increased from 0.74% in 2021/22 to 0.75% in 2025/26.",
+      "sha256": "a62927cb0dcd6edebad021b893c8760ec3841c2edc3a84e2828d4ad8c640b9c8"
+    },
+    "nugent": {
+      "source_id": "sars_2026_revenue",
+      "source_sha256": "1a9caec6cff639ecc3dee9a0849c02dd223ebcfe01a016bd05759d6d0fc01828",
+      "page": null,
+      "location": "Web page",
+      "text": "Over the past seven years, SARS has substantially implemented the Nugent Commission and aligned its reforms with the recommendations of the Davis Tax Committee",
+      "sha256": "da6393c25c12ac0501af174cb0171a2024171ea63b4d2cf09dcf345d79a2aa94"
+    },
+    "nugent_date": {
+      "source_id": "sars_2026_revenue",
+      "source_sha256": "1a9caec6cff639ecc3dee9a0849c02dd223ebcfe01a016bd05759d6d0fc01828",
+      "page": null,
+      "location": "Web page",
+      "text": "1 April 2026 — The South African Revenue Service (SARS)",
+      "sha256": "9cfa65bc274cbf8734d41f1bcccd7f86f83645b8012dc2ae83aec1af98173221"
+    },
+    "media_releases": {
+      "source_id": "sars_media_releases",
+      "source_sha256": "5c1df28ce578d7faa8bf33a3288deee3bc962e0c960120fadfca2fd13d437536",
+      "page": null,
+      "location": "Web page, media releases listing page 1; release titles in order",
+      "text": "SARS strikes again with R56.4 million in suspected Crystal Meth intercepted in 188kg Cargo Consignment destined for Nigeria\nRelease of the Annual 2026 Tax Statistics by National Treasury and SARS\nSARS advances Track and Trace to enhance modernisation\nSARS intercepts cocaine and suspected drug precursor chemicals with a combined reported value of R514 million at OR Tambo Airport\nSARS Customs records another success with suspected cocaine interception at Durban Harbour\nTrade Statistics for October 2026\nSARS supports President Ramaphosa’s call to turn AI ambition into action\nSARS mourns the passing of former Deputy President Phumzile Mlambo-Ngcuka\nSARS advances connected customs corridor to accelerate trade across Southern Africa\nSARS strengthens tax compliance measures for Government suppliers\nJoint media statement between South African Revenue Service and National Consumer Commission on Track and Trace System\nTravellers reminded to declare directly with SARS for free\nTrade Statistics for September 2026\nSARS urges Employers to act now as 31 October Interim Reconciliation Deadline approaches\nSARS urges Taxpayers to file as 2026 Filing Season enters final days\nSARS ready to support revised 2026 Revenue Estimate\n14 accused appear in court following coordinated arrests in alleged R3.99 million VAT refund fraud case\nTrade Statistics for August 2026\nSARS sets out Vision for the next Era of Tax Administration at Tax Indaba 2026\nTrust Filing Season set to Open\nTrade Statistics for July 2026\nSARS Customs intercepts more than 333kg of cocaine worth over R167 million at OR Tambo International Airport\nSARS invites public input on a new digital VAT model to modernise VAT administration\nSARS urges schools to apply for VAT deregistration\nTrade statistics for June 2026\nSARS seizes alcohol diverted to Kempton Park\nSARS welcomes sentencing in R62 million VAT Fraud Case\nSARS unveils smarter, simpler, more secure Filing Season experience for Taxpayers\nTrade Statistics for May 2026\nSARS Commissioner welcomes Constitutional Court judgement on zero-rating of gold\nSARS marks International SMME day with nationwide support to small businesses\nSARS rolls out phased Filing Season, urges Taxpayers to wait their turn\nSARS and Hawks deal further blow to drug trafficking with cocaine seizure at Durban port\nSARS intercepts suspected drug consignments at Port of Durban in targeted pre-dawn operation\nNearly 39 000 Foreign Registered Vehicles already registered as SARS launches the process from 1 June 2026\nSARS clarifies implementation of China’s Zero-Tariff Export Scheme\nSARS releases the preliminary trade statistics for April 2026\nSARS refutes false claims of a data breach\nSARS modernises cross-border customs declarations for foreign vehicles from 1 June 2026\nNCC and SARS sign MoU to strengthen compliance\nSARS salutes Workers and their Contribution as new Commissioner begins term committed to Fairness and Trust\nTrade Statistics for March 2026\nSARS to help employers and third-party data providers to submit accurate declarations\nSARS secures High Court Preservation Order as Corruption Crackdown Intensifies\nTrust Deregistration and Tax Compliance\nAppointment of Dr Ngobani Johnstone Makhubu as SARS Commissioner\nThe Introduction of the newly appointed SARS Commissioner-Designate\nSARS crosses historic R2 Trillion mark in Net Revenue Collection in our democracy\nTrade Statistics for February 2026\nAnnouncement of the Preliminary Revenue Collection Results for the 2025/26 Financial Year\nSARS steps up effort to disrupt illicit economy, draws red line against corruption and non-compliance with Tax and Customs law\nTrade Statistics for January 2026\nSARS welcomes the revised revenue estimate for the 2025/26 fiscal year\nPresident Ramaphosa undertakes a visit to the SARS National Command Centre\nTrade Statistics for December 2025",
+      "sha256": "a7cf5ef6f6594ff253c96969779444930ef21c3a89fb57cac0fe77620ca556b1"
+    },
+    "oto_totals": {
+      "source_id": "pmg_oto_ar_2025_26",
+      "source_sha256": "71c0b2e5c0f9fc9d30bd4848bf867a7b30622df732721014af76586bc6b53e41",
+      "page": 24,
+      "location": "PDF page 24",
+      "text": "Total Contacts 18 576 15 569 -16.20%",
+      "sha256": "08cf1a2467d769735d8dca30c457a123460dc12911632833eeee05611507c4b2"
+    },
+    "oto_queries": {
+      "source_id": "pmg_oto_ar_2025_26",
+      "source_sha256": "71c0b2e5c0f9fc9d30bd4848bf867a7b30622df732721014af76586bc6b53e41",
+      "page": 24,
+      "location": "PDF page 24",
+      "text": "Queries 13 729 11 435 -16.71%",
+      "sha256": "014b7caadb567a4144f03e42da8336679c50c61b5daa81df8e75c2be168831f4"
+    },
+    "oto_complaints": {
+      "source_id": "pmg_oto_ar_2025_26",
+      "source_sha256": "71c0b2e5c0f9fc9d30bd4848bf867a7b30622df732721014af76586bc6b53e41",
+      "page": 24,
+      "location": "PDF page 24",
+      "text": "Complaints 4 847 4 134 -14.73%",
+      "sha256": "35c96c91f81bfd04cdc1929e953e255553d53c871c4c9dc50dac5958fc771729"
+    },
+    "oto_headers": {
+      "source_id": "pmg_oto_ar_2025_26",
+      "source_sha256": "71c0b2e5c0f9fc9d30bd4848bf867a7b30622df732721014af76586bc6b53e41",
+      "page": 24,
+      "location": "PDF page 24",
+      "text": "Contact Type 2024/25 2025/26 Change",
+      "sha256": "d2a1b1447e5c2b5a2d09979d70d56fbdd1a3ef57d653244c7106e187b8351078"
+    },
+    "oto_implementation": {
+      "source_id": "pmg_oto_ar_2025_26",
+      "source_sha256": "71c0b2e5c0f9fc9d30bd4848bf867a7b30622df732721014af76586bc6b53e41",
+      "page": 29,
+      "location": "PDF page 29",
+      "text": "SARS implemented 99.48% of the OTO’s recommendations",
+      "sha256": "db48cd0154bde174dcb4da0e1a3af2082d81e311e07a765f863b3cf97cadba78"
+    },
+    "oto_refunds": {
+      "source_id": "pmg_oto_ar_2025_26",
+      "source_sha256": "71c0b2e5c0f9fc9d30bd4848bf867a7b30622df732721014af76586bc6b53e41",
+      "page": 10,
+      "location": "PDF page 10",
+      "text": "from R179.184 million in the previous financial year to R287.94 million in",
+      "sha256": "1a893a22a8c83f540a5252404b7de18d42ed61ef1bee3d5b1b77bd1e9b6813ab"
+    },
+    "oto_systemic": {
+      "source_id": "oto_systemic_issues",
+      "source_sha256": "7ab4dd5cc58a68b31649dd63219f4e57c3cbd574e80c2e166a2db12294d8e262",
+      "page": null,
+      "location": "Web page",
+      "text": "Open systemic issues 0 View Open Systemic issues Draft report into alleged e-Filing Hijacking Read the OTO’s draft report here. Systemic Reports Systemic Investigation Report 2020 Systemic Investigation Report 2017",
+      "sha256": "f2e0fefb322253d6fd4daecfa2f62c8eeb05fbcbbda3a1ac8b086a6c4951bffa"
+    },
+    "oto_ongoing": {
+      "source_id": "pmg_oto_ar_2025_26",
+      "source_sha256": "71c0b2e5c0f9fc9d30bd4848bf867a7b30622df732721014af76586bc6b53e41",
+      "page": 10,
+      "location": "PDF page 10",
+      "text": "approved the OTO’s systemic investigation into alleged SARS eFiling profile hijacking on 12 August 2024. The investigation remained ongoing at the end",
+      "sha256": "63408bb26d39d202d0926d75130c61b4f542eb0f3a88694e712b50efb507a010"
+    },
+    "oto_systemic_hijack": {
+      "source_id": "oto_systemic_issues",
+      "source_sha256": "7ab4dd5cc58a68b31649dd63219f4e57c3cbd574e80c2e166a2db12294d8e262",
+      "page": null,
+      "location": "Web page",
+      "text": "Open systemic issues 0 View Open Systemic issues Draft report into alleged e-Filing Hijacking",
+      "sha256": "7be15a403f54b09b068b254daab91d5037f14fcee681188d5cfab7edd9b06b0e"
+    }
+  },
+  "records": {
+    "metrics.csv|tb_net_revenue|value": {
+      "template": "R{a} billion",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "net_revenue",
+            "match": "net revenue of R[[v]] billion"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|tb_tax_to_gdp|value": {
+      "template": "{a}%",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "tax_gdp",
+            "match": "tax-to-GDP ratio of [[v]]%"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|tb_pit_share|value": {
+      "template": "{a}%",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_share",
+            "match": "contribution share of [[v]]%"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|tb_paye_collections|value": {
+      "template": "R{a} billion",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "paye",
+            "match": "PAYE collections totalled R[[v]] billion"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|tb_pit_register_filers|value": {
+      "template": "{a} million registered; {b} million expected filers",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_register",
+            "match": "to [[v]] million as at 31 March 2026"
+          },
+          "format": "group"
+        },
+        "b": {
+          "from": {
+            "extract": "pit_register",
+            "match": "Income Tax returns was [[v]] million"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "pit_bands.csv|R0 - R99 000|individuals_count": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_1",
+            "match": "1 [[v]] – 255.4 – – – – R0 - R99"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R0 - R99 000|individuals_pct": {
+      "blank": true
+    },
+    "pit_bands.csv|R0 - R99 000|taxable_income_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_1",
+            "match": "1 5 911 034 – [[v]] – – – – R0 - R99"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R0 - R99 000|taxable_income_pct": {
+      "blank": true
+    },
+    "pit_bands.csv|R0 - R99 000|tax_before_relief_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "op": "dash_zero",
+            "args": [
+              {
+                "extract": "pit_row_1",
+                "match": "1 5 911 034 – 255.4 – [[v]] – – R0 - R99",
+                "text": true
+              }
+            ]
+          },
+          "format": "decimal1"
+        }
+      }
+    },
+    "pit_bands.csv|R0 - R99 000|tax_before_relief_pct": {
+      "blank": true
+    },
+    "pit_bands.csv|R0 - R99 000|final_tax_payable_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "op": "dash_zero",
+            "args": [
+              {
+                "extract": "pit_row_1",
+                "match": "1 5 911 034 – 255.4 – – – [[v]] R0 - R99",
+                "text": true
+              }
+            ]
+          },
+          "format": "decimal1"
+        }
+      }
+    },
+    "pit_bands.csv|R0 - R99 000|final_tax_payable_pct": {
+      "blank": true
+    },
+    "pit_bands.csv|R99 001 - R150 000|individuals_count": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_2",
+            "match": "R99 - R150 [[v]] 25.0 248.6 6.7 15.7 1.8 -1.1 8.1 14.5 1.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R99 001 - R150 000|individuals_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_2",
+            "match": "R99 - R150 2 082 136 [[v]] 248.6 6.7 15.7 1.8 -1.1 8.1 14.5 1.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R99 001 - R150 000|taxable_income_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_2",
+            "match": "R99 - R150 2 082 136 25.0 [[v]] 6.7 15.7 1.8 -1.1 8.1 14.5 1.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R99 001 - R150 000|taxable_income_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_2",
+            "match": "R99 - R150 2 082 136 25.0 248.6 [[v]] 15.7 1.8 -1.1 8.1 14.5 1.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R99 001 - R150 000|tax_before_relief_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_2",
+            "match": "R99 - R150 2 082 136 25.0 248.6 6.7 [[v]] 1.8 -1.1 8.1 14.5 1.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R99 001 - R150 000|tax_before_relief_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_2",
+            "match": "R99 - R150 2 082 136 25.0 248.6 6.7 15.7 [[v]] -1.1 8.1 14.5 1.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R99 001 - R150 000|final_tax_payable_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_2",
+            "match": "R99 - R150 2 082 136 25.0 248.6 6.7 15.7 1.8 -1.1 8.1 [[v]] 1.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R99 001 - R150 000|final_tax_payable_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_2",
+            "match": "R99 - R150 2 082 136 25.0 248.6 6.7 15.7 1.8 -1.1 8.1 14.5 [[v]]"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R150 001 - R250 000|individuals_count": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_3",
+            "match": "R150 - R250 [[v]] 17.9 290.9 7.8 22.1 2.6 -0.9 6.9 21.2 2.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R150 001 - R250 000|individuals_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_3",
+            "match": "R150 - R250 1 490 061 [[v]] 290.9 7.8 22.1 2.6 -0.9 6.9 21.2 2.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R150 001 - R250 000|taxable_income_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_3",
+            "match": "R150 - R250 1 490 061 17.9 [[v]] 7.8 22.1 2.6 -0.9 6.9 21.2 2.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R150 001 - R250 000|taxable_income_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_3",
+            "match": "R150 - R250 1 490 061 17.9 290.9 [[v]] 22.1 2.6 -0.9 6.9 21.2 2.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R150 001 - R250 000|tax_before_relief_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_3",
+            "match": "R150 - R250 1 490 061 17.9 290.9 7.8 [[v]] 2.6 -0.9 6.9 21.2 2.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R150 001 - R250 000|tax_before_relief_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_3",
+            "match": "R150 - R250 1 490 061 17.9 290.9 7.8 22.1 [[v]] -0.9 6.9 21.2 2.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R150 001 - R250 000|final_tax_payable_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_3",
+            "match": "R150 - R250 1 490 061 17.9 290.9 7.8 22.1 2.6 -0.9 6.9 [[v]] 2.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R150 001 - R250 000|final_tax_payable_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_3",
+            "match": "R150 - R250 1 490 061 17.9 290.9 7.8 22.1 2.6 -0.9 6.9 21.2 [[v]]"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R250 001 - R350 000|individuals_count": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_4",
+            "match": "R250 - R350 [[v]] 14.2 352.5 9.4 45.1 5.2 -1.5 10.9 43.6 5.2"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R250 001 - R350 000|individuals_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_4",
+            "match": "R250 - R350 1 182 539 [[v]] 352.5 9.4 45.1 5.2 -1.5 10.9 43.6 5.2"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R250 001 - R350 000|taxable_income_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_4",
+            "match": "R250 - R350 1 182 539 14.2 [[v]] 9.4 45.1 5.2 -1.5 10.9 43.6 5.2"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R250 001 - R350 000|taxable_income_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_4",
+            "match": "R250 - R350 1 182 539 14.2 352.5 [[v]] 45.1 5.2 -1.5 10.9 43.6 5.2"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R250 001 - R350 000|tax_before_relief_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_4",
+            "match": "R250 - R350 1 182 539 14.2 352.5 9.4 [[v]] 5.2 -1.5 10.9 43.6 5.2"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R250 001 - R350 000|tax_before_relief_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_4",
+            "match": "R250 - R350 1 182 539 14.2 352.5 9.4 45.1 [[v]] -1.5 10.9 43.6 5.2"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R250 001 - R350 000|final_tax_payable_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_4",
+            "match": "R250 - R350 1 182 539 14.2 352.5 9.4 45.1 5.2 -1.5 10.9 [[v]] 5.2"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R250 001 - R350 000|final_tax_payable_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_4",
+            "match": "R250 - R350 1 182 539 14.2 352.5 9.4 45.1 5.2 -1.5 10.9 43.6 [[v]]"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R350 001 - R500 000|individuals_count": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_5",
+            "match": "R350 - R500 [[v]] 16.5 585.2 15.7 99.1 11.5 -2.4 17.7 96.6 11.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R350 001 - R500 000|individuals_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_5",
+            "match": "R350 - R500 1 378 140 [[v]] 585.2 15.7 99.1 11.5 -2.4 17.7 96.6 11.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R350 001 - R500 000|taxable_income_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_5",
+            "match": "R350 - R500 1 378 140 16.5 [[v]] 15.7 99.1 11.5 -2.4 17.7 96.6 11.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R350 001 - R500 000|taxable_income_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_5",
+            "match": "R350 - R500 1 378 140 16.5 585.2 [[v]] 99.1 11.5 -2.4 17.7 96.6 11.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R350 001 - R500 000|tax_before_relief_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_5",
+            "match": "R350 - R500 1 378 140 16.5 585.2 15.7 [[v]] 11.5 -2.4 17.7 96.6 11.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R350 001 - R500 000|tax_before_relief_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_5",
+            "match": "R350 - R500 1 378 140 16.5 585.2 15.7 99.1 [[v]] -2.4 17.7 96.6 11.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R350 001 - R500 000|final_tax_payable_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_5",
+            "match": "R350 - R500 1 378 140 16.5 585.2 15.7 99.1 11.5 -2.4 17.7 [[v]] 11.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R350 001 - R500 000|final_tax_payable_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_5",
+            "match": "R350 - R500 1 378 140 16.5 585.2 15.7 99.1 11.5 -2.4 17.7 96.6 [[v]]"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R500 001 - R750 000|individuals_count": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_6",
+            "match": "R500 - R750 [[v]] 13.6 694.9 18.6 152.3 17.7 -3.2 23.2 149.1 17.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R500 001 - R750 000|individuals_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_6",
+            "match": "R500 - R750 1 136 023 [[v]] 694.9 18.6 152.3 17.7 -3.2 23.2 149.1 17.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R500 001 - R750 000|taxable_income_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_6",
+            "match": "R500 - R750 1 136 023 13.6 [[v]] 18.6 152.3 17.7 -3.2 23.2 149.1 17.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R500 001 - R750 000|taxable_income_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_6",
+            "match": "R500 - R750 1 136 023 13.6 694.9 [[v]] 152.3 17.7 -3.2 23.2 149.1 17.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R500 001 - R750 000|tax_before_relief_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_6",
+            "match": "R500 - R750 1 136 023 13.6 694.9 18.6 [[v]] 17.7 -3.2 23.2 149.1 17.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R500 001 - R750 000|tax_before_relief_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_6",
+            "match": "R500 - R750 1 136 023 13.6 694.9 18.6 152.3 [[v]] -3.2 23.2 149.1 17.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R500 001 - R750 000|final_tax_payable_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_6",
+            "match": "R500 - R750 1 136 023 13.6 694.9 18.6 152.3 17.7 -3.2 23.2 [[v]] 17.7"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R500 001 - R750 000|final_tax_payable_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_6",
+            "match": "R500 - R750 1 136 023 13.6 694.9 18.6 152.3 17.7 -3.2 23.2 149.1 [[v]]"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R750 001 - R1 000 000|individuals_count": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_7",
+            "match": "R750 - R1 000 [[v]] 5.1 368.1 9.9 99.4 11.6 -1.6 11.4 97.9 11.6"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R750 001 - R1 000 000|individuals_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_7",
+            "match": "R750 - R1 000 423 786 [[v]] 368.1 9.9 99.4 11.6 -1.6 11.4 97.9 11.6"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R750 001 - R1 000 000|taxable_income_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_7",
+            "match": "R750 - R1 000 423 786 5.1 [[v]] 9.9 99.4 11.6 -1.6 11.4 97.9 11.6"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R750 001 - R1 000 000|taxable_income_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_7",
+            "match": "R750 - R1 000 423 786 5.1 368.1 [[v]] 99.4 11.6 -1.6 11.4 97.9 11.6"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R750 001 - R1 000 000|tax_before_relief_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_7",
+            "match": "R750 - R1 000 423 786 5.1 368.1 9.9 [[v]] 11.6 -1.6 11.4 97.9 11.6"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R750 001 - R1 000 000|tax_before_relief_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_7",
+            "match": "R750 - R1 000 423 786 5.1 368.1 9.9 99.4 [[v]] -1.6 11.4 97.9 11.6"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R750 001 - R1 000 000|final_tax_payable_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_7",
+            "match": "R750 - R1 000 423 786 5.1 368.1 9.9 99.4 11.6 -1.6 11.4 [[v]] 11.6"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R750 001 - R1 000 000|final_tax_payable_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_7",
+            "match": "R750 - R1 000 423 786 5.1 368.1 9.9 99.4 11.6 -1.6 11.4 97.9 [[v]]"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 000 001 - R1 500 000|individuals_count": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_8",
+            "match": "R1 000 - R1 500 [[v]] 4.5 454.2 12.2 140.8 16.4 -1.5 11.0 139.3 16.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 000 001 - R1 500 000|individuals_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_8",
+            "match": "R1 000 - R1 500 377 415 [[v]] 454.2 12.2 140.8 16.4 -1.5 11.0 139.3 16.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 000 001 - R1 500 000|taxable_income_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_8",
+            "match": "R1 000 - R1 500 377 415 4.5 [[v]] 12.2 140.8 16.4 -1.5 11.0 139.3 16.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 000 001 - R1 500 000|taxable_income_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_8",
+            "match": "R1 000 - R1 500 377 415 4.5 454.2 [[v]] 140.8 16.4 -1.5 11.0 139.3 16.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 000 001 - R1 500 000|tax_before_relief_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_8",
+            "match": "R1 000 - R1 500 377 415 4.5 454.2 12.2 [[v]] 16.4 -1.5 11.0 139.3 16.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 000 001 - R1 500 000|tax_before_relief_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_8",
+            "match": "R1 000 - R1 500 377 415 4.5 454.2 12.2 140.8 [[v]] -1.5 11.0 139.3 16.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 000 001 - R1 500 000|final_tax_payable_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_8",
+            "match": "R1 000 - R1 500 377 415 4.5 454.2 12.2 140.8 16.4 -1.5 11.0 [[v]] 16.5"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 000 001 - R1 500 000|final_tax_payable_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_8",
+            "match": "R1 000 - R1 500 377 415 4.5 454.2 12.2 140.8 16.4 -1.5 11.0 139.3 [[v]]"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 500 001 +|individuals_count": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_9",
+            "match": "R1 500 + [[v]] 3.2 741.7 19.9 284.1 33.1 -1.5 10.8 282.6 33.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 500 001 +|individuals_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_9",
+            "match": "R1 500 + 267 761 [[v]] 741.7 19.9 284.1 33.1 -1.5 10.8 282.6 33.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 500 001 +|taxable_income_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_9",
+            "match": "R1 500 + 267 761 3.2 [[v]] 19.9 284.1 33.1 -1.5 10.8 282.6 33.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 500 001 +|taxable_income_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_9",
+            "match": "R1 500 + 267 761 3.2 741.7 [[v]] 284.1 33.1 -1.5 10.8 282.6 33.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 500 001 +|tax_before_relief_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_9",
+            "match": "R1 500 + 267 761 3.2 741.7 19.9 [[v]] 33.1 -1.5 10.8 282.6 33.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 500 001 +|tax_before_relief_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_9",
+            "match": "R1 500 + 267 761 3.2 741.7 19.9 284.1 [[v]] -1.5 10.8 282.6 33.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 500 001 +|final_tax_payable_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_9",
+            "match": "R1 500 + 267 761 3.2 741.7 19.9 284.1 33.1 -1.5 10.8 [[v]] 33.4"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|R1 500 001 +|final_tax_payable_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_9",
+            "match": "R1 500 + 267 761 3.2 741.7 19.9 284.1 33.1 -1.5 10.8 282.6 [[v]]"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Total (above threshold)|individuals_count": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_10",
+            "match": "Total [[v]] 100.0 3 736.1 100.0 858.6 100.0 -13.7 100.0 844.8 100.0"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Total (above threshold)|individuals_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_10",
+            "match": "Total 8 337 861 [[v]] 3 736.1 100.0 858.6 100.0 -13.7 100.0 844.8 100.0"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Total (above threshold)|taxable_income_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_10",
+            "match": "Total 8 337 861 100.0 [[v]] 100.0 858.6 100.0 -13.7 100.0 844.8 100.0"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Total (above threshold)|taxable_income_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_10",
+            "match": "Total 8 337 861 100.0 3 736.1 [[v]] 858.6 100.0 -13.7 100.0 844.8 100.0"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Total (above threshold)|tax_before_relief_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_10",
+            "match": "Total 8 337 861 100.0 3 736.1 100.0 [[v]] 100.0 -13.7 100.0 844.8 100.0"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Total (above threshold)|tax_before_relief_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_10",
+            "match": "Total 8 337 861 100.0 3 736.1 100.0 858.6 [[v]] -13.7 100.0 844.8 100.0"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Total (above threshold)|final_tax_payable_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_10",
+            "match": "Total 8 337 861 100.0 3 736.1 100.0 858.6 100.0 -13.7 100.0 [[v]] 100.0"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Total (above threshold)|final_tax_payable_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_10",
+            "match": "Total 8 337 861 100.0 3 736.1 100.0 858.6 100.0 -13.7 100.0 844.8 [[v]]"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Grand total (all registered)|individuals_count": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_11",
+            "match": "Grand total [[v]] 3 991.5 858.6 -13.7 844.8"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Grand total (all registered)|individuals_pct": {
+      "blank": true
+    },
+    "pit_bands.csv|Grand total (all registered)|taxable_income_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_11",
+            "match": "Grand total 14 248 895 [[v]] 858.6 -13.7 844.8"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Grand total (all registered)|taxable_income_pct": {
+      "blank": true
+    },
+    "pit_bands.csv|Grand total (all registered)|tax_before_relief_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_11",
+            "match": "Grand total 14 248 895 3 991.5 [[v]] -13.7 844.8"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Grand total (all registered)|tax_before_relief_pct": {
+      "blank": true
+    },
+    "pit_bands.csv|Grand total (all registered)|final_tax_payable_bn": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "pit_row_11",
+            "match": "Grand total 14 248 895 3 991.5 858.6 -13.7 [[v]]"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "pit_bands.csv|Grand total (all registered)|final_tax_payable_pct": {
+      "blank": true
+    },
+    "metrics.csv|tb_pit_above_1m|value": {
+      "template": "{people}% of registered individuals above the tax threshold ({count} of {total}) pay {tax}% (R{amount} billion) of PIT",
+      "values": {
+        "people": {
+          "from": {
+            "op": "percent",
+            "args": [
+              {
+                "extract": "pit_row_8",
+                "match": "R1 000 - R1 500 [[v]] 4.5 454.2 12.2 140.8 16.4 -1.5 11.0 139.3 16.5"
+              },
+              {
+                "extract": "pit_row_9",
+                "match": "R1 500 + [[v]] 3.2 741.7 19.9 284.1 33.1 -1.5 10.8 282.6 33.4"
+              }
+            ],
+            "denominator": [
+              {
+                "extract": "pit_row_10",
+                "match": "Total [[v]] 100.0 3 736.1 100.0 858.6 100.0 -13.7 100.0 844.8 100.0"
+              }
+            ]
+          },
+          "format": "decimal1"
+        },
+        "count": {
+          "from": {
+            "op": "sum",
+            "args": [
+              {
+                "extract": "pit_row_8",
+                "match": "R1 000 - R1 500 [[v]] 4.5 454.2 12.2 140.8 16.4 -1.5 11.0 139.3 16.5"
+              },
+              {
+                "extract": "pit_row_9",
+                "match": "R1 500 + [[v]] 3.2 741.7 19.9 284.1 33.1 -1.5 10.8 282.6 33.4"
+              }
+            ]
+          },
+          "format": "group"
+        },
+        "tax": {
+          "from": {
+            "op": "percent",
+            "args": [
+              {
+                "extract": "pit_row_8",
+                "match": "R1 000 - R1 500 377 415 4.5 454.2 12.2 140.8 16.4 -1.5 11.0 [[v]] 16.5"
+              },
+              {
+                "extract": "pit_row_9",
+                "match": "R1 500 + 267 761 3.2 741.7 19.9 284.1 33.1 -1.5 10.8 [[v]] 33.4"
+              }
+            ],
+            "denominator": [
+              {
+                "extract": "pit_row_10",
+                "match": "Total 8 337 861 100.0 3 736.1 100.0 858.6 100.0 -13.7 100.0 [[v]] 100.0"
+              }
+            ]
+          },
+          "format": "decimal1"
+        },
+        "amount": {
+          "from": {
+            "op": "sum",
+            "args": [
+              {
+                "extract": "pit_row_8",
+                "match": "R1 000 - R1 500 377 415 4.5 454.2 12.2 140.8 16.4 -1.5 11.0 [[v]] 16.5"
+              },
+              {
+                "extract": "pit_row_9",
+                "match": "R1 500 + 267 761 3.2 741.7 19.9 284.1 33.1 -1.5 10.8 [[v]] 33.4"
+              }
+            ]
+          },
+          "format": "decimal1"
+        },
+        "total": {
+          "from": {
+            "extract": "pit_row_10",
+            "match": "Total [[v]] 100.0 3 736.1 100.0 858.6 100.0 -13.7 100.0 844.8 100.0"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|tb_pit_above_750k|value": {
+      "template": "{people}% of registered individuals above the tax threshold ({count} of {total}) pay {tax}% (R{amount} billion) of PIT",
+      "values": {
+        "people": {
+          "from": {
+            "op": "percent",
+            "args": [
+              {
+                "extract": "pit_row_7",
+                "match": "R750 - R1 000 [[v]] 5.1 368.1 9.9 99.4 11.6 -1.6 11.4 97.9 11.6"
+              },
+              {
+                "extract": "pit_row_8",
+                "match": "R1 000 - R1 500 [[v]] 4.5 454.2 12.2 140.8 16.4 -1.5 11.0 139.3 16.5"
+              },
+              {
+                "extract": "pit_row_9",
+                "match": "R1 500 + [[v]] 3.2 741.7 19.9 284.1 33.1 -1.5 10.8 282.6 33.4"
+              }
+            ],
+            "denominator": [
+              {
+                "extract": "pit_row_10",
+                "match": "Total [[v]] 100.0 3 736.1 100.0 858.6 100.0 -13.7 100.0 844.8 100.0"
+              }
+            ]
+          },
+          "format": "decimal1"
+        },
+        "count": {
+          "from": {
+            "op": "sum",
+            "args": [
+              {
+                "extract": "pit_row_7",
+                "match": "R750 - R1 000 [[v]] 5.1 368.1 9.9 99.4 11.6 -1.6 11.4 97.9 11.6"
+              },
+              {
+                "extract": "pit_row_8",
+                "match": "R1 000 - R1 500 [[v]] 4.5 454.2 12.2 140.8 16.4 -1.5 11.0 139.3 16.5"
+              },
+              {
+                "extract": "pit_row_9",
+                "match": "R1 500 + [[v]] 3.2 741.7 19.9 284.1 33.1 -1.5 10.8 282.6 33.4"
+              }
+            ]
+          },
+          "format": "group"
+        },
+        "tax": {
+          "from": {
+            "op": "percent",
+            "args": [
+              {
+                "extract": "pit_row_7",
+                "match": "R750 - R1 000 423 786 5.1 368.1 9.9 99.4 11.6 -1.6 11.4 [[v]] 11.6"
+              },
+              {
+                "extract": "pit_row_8",
+                "match": "R1 000 - R1 500 377 415 4.5 454.2 12.2 140.8 16.4 -1.5 11.0 [[v]] 16.5"
+              },
+              {
+                "extract": "pit_row_9",
+                "match": "R1 500 + 267 761 3.2 741.7 19.9 284.1 33.1 -1.5 10.8 [[v]] 33.4"
+              }
+            ],
+            "denominator": [
+              {
+                "extract": "pit_row_10",
+                "match": "Total 8 337 861 100.0 3 736.1 100.0 858.6 100.0 -13.7 100.0 [[v]] 100.0"
+              }
+            ]
+          },
+          "format": "decimal1"
+        },
+        "amount": {
+          "from": {
+            "op": "sum",
+            "args": [
+              {
+                "extract": "pit_row_7",
+                "match": "R750 - R1 000 423 786 5.1 368.1 9.9 99.4 11.6 -1.6 11.4 [[v]] 11.6"
+              },
+              {
+                "extract": "pit_row_8",
+                "match": "R1 000 - R1 500 377 415 4.5 454.2 12.2 140.8 16.4 -1.5 11.0 [[v]] 16.5"
+              },
+              {
+                "extract": "pit_row_9",
+                "match": "R1 500 + 267 761 3.2 741.7 19.9 284.1 33.1 -1.5 10.8 [[v]] 33.4"
+              }
+            ]
+          },
+          "format": "decimal1"
+        },
+        "total": {
+          "from": {
+            "extract": "pit_row_10",
+            "match": "Total [[v]] 100.0 3 736.1 100.0 858.6 100.0 -13.7 100.0 844.8 100.0"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|tb_cit_concentration|value": {
+      "template": "{a} companies ({b}% of positive-income companies) pay {c}% of CIT",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "cit_concentration",
+            "match": "[[v]] large companies"
+          },
+          "format": "group"
+        },
+        "b": {
+          "from": {
+            "extract": "cit_concentration",
+            "match": "([[v]]% of the companies"
+          },
+          "format": "group"
+        },
+        "c": {
+          "from": {
+            "extract": "cit_concentration",
+            "match": "liable for [[v]]% of the CIT"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|tb_cit_provisional|value": {
+      "template": "R{a} billion",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "cit_provisional",
+            "match": "amounted to R[[v]] billion"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|tb_vat_vendors|value": {
+      "template": "{a} registered; {b} active ({c}%); companies and close corporations made {d}% of Domestic VAT payments; total Domestic VAT collections were R{e} billion",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "vat_vendors",
+            "match": "of the [[v]] registered VAT vendors"
+          },
+          "format": "group"
+        },
+        "b": {
+          "from": {
+            "extract": "vat_vendors",
+            "match": "[[v]] (57.1%)"
+          },
+          "format": "group"
+        },
+        "c": {
+          "from": {
+            "extract": "vat_vendors",
+            "match": "500 754 ([[v]]%)"
+          },
+          "format": "group"
+        },
+        "d": {
+          "from": {
+            "extract": "vat_companies",
+            "match": "They contributed [[v]]% to Domestic VAT"
+          },
+          "format": "group"
+        },
+        "e": {
+          "from": {
+            "extract": "vat_total",
+            "match": "amounted to R[[v]] billion"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|en_compliance_revenue|value": {
+      "template": "R{a} billion",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "compliance",
+            "match": "SARS secured R[[v]] billion"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|en_illicit_estimate|value": {
+      "template": "Well over R{a} billion per year",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "illicit",
+            "match": "fiscus loses well over R[[v]] billion in revenue each year"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|en_informal_registrations|value": {
+      "template": "{a} taxpayers; R{b} million revenue",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "informal",
+            "match": "registration of [[v]] previously unregistered"
+          },
+          "format": "group"
+        },
+        "b": {
+          "from": {
+            "extract": "informal",
+            "match": "contributed R[[v]] million"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|en_vat_threshold_identified|value": {
+      "template": "{a} taxpayers",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "vat_threshold",
+            "match": "a total of [[v]] taxpayers"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|en_customs_seizures|value": {
+      "template": "{a} seizures (R{b} billion); {c} inspections; {d} post-clearance audits",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "customs",
+            "match": "[[v]] customs seizures"
+          },
+          "format": "group"
+        },
+        "b": {
+          "from": {
+            "extract": "customs",
+            "match": "valued at R[[v]] billion"
+          },
+          "format": "group"
+        },
+        "c": {
+          "from": {
+            "extract": "customs",
+            "match": "billion, [[v]] customs inspections"
+          },
+          "format": "group"
+        },
+        "d": {
+          "from": {
+            "extract": "customs",
+            "match": "customs inspections and [[v]] post-clearance audits"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|en_illicit_five_year|value": {
+      "template": "R{a} billion cash; R{b} billion refund savings; R{c} billion in illicit goods detained and revenue leakages prevented",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "five_year",
+            "match": "outcomes of R[[v]] billion in cash"
+          },
+          "format": "group"
+        },
+        "b": {
+          "from": {
+            "extract": "five_year",
+            "match": "R[[v]] billion in refund savings"
+          },
+          "format": "group"
+        },
+        "c": {
+          "from": {
+            "extract": "five_year",
+            "match": "R[[v]] billion in illicit goods"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|gv_revenue_vs_budget|value": {
+      "template": "R{a} billion above Budget 2025 estimate",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "budget",
+            "match": "result is R[[v]] billion higher"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|gv_cost_of_collection|value": {
+      "template": "{a}%",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "cost",
+            "match": "to [[v]]% in 2025/26"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|gv_nugent_status|value": {
+      "template": "SARS stated on {date} that the recommendations are {status}",
+      "values": {
+        "date": {
+          "from": {
+            "extract": "nugent_date",
+            "match": "[[v]] — The South African Revenue Service",
+            "text": true
+          },
+          "format": "text"
+        },
+        "status": {
+          "from": {
+            "extract": "nugent",
+            "match": "SARS has [[v]] the Nugent Commission",
+            "text": true
+          },
+          "format": "text"
+        }
+      }
+    },
+    "metrics.csv|hl_sars_media_releases|value": {
+      "template": "{a} releases listed",
+      "values": {
+        "a": {
+          "from": {
+            "op": "count",
+            "args": [],
+            "extract": "media_releases"
+          },
+          "format": "integer"
+        }
+      }
+    },
+    "ombud_stats.csv|2025/26|contacts": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_totals",
+            "match": "Total Contacts 18 576 [[v]] -16.20%"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "ombud_stats.csv|2025/26|queries": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_queries",
+            "match": "Queries 13 729 [[v]] -16.71%"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "ombud_stats.csv|2025/26|formal_complaints": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_complaints",
+            "match": "Complaints 4 847 [[v]] -14.73%"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "ombud_stats.csv|2025/26|top10_refunds_m": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_refunds",
+            "match": "to R[[v]] million"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "ombud_stats.csv|2024/25|contacts": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_totals",
+            "match": "Total Contacts [[v]] 15 569"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "ombud_stats.csv|2024/25|queries": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_queries",
+            "match": "Queries [[v]] 11 435"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "ombud_stats.csv|2024/25|formal_complaints": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_complaints",
+            "match": "Complaints [[v]] 4 134"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "ombud_stats.csv|2024/25|top10_refunds_m": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_refunds",
+            "match": "from R[[v]] million"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "ombud_stats.csv|2025/26|implementation_rate_pct": {
+      "template": "{a}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_implementation",
+            "match": "SARS implemented [[v]]%"
+          },
+          "format": "source"
+        }
+      }
+    },
+    "ombud_stats.csv|2024/25|implementation_rate_pct": {
+      "blank": true
+    },
+    "ombud_stats.csv|2025/26|systemic_investigations": {
+      "template": "eFiling Profile Hijacking ({a})",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_ongoing",
+            "match": "The investigation remained [[v]] at the end",
+            "text": true
+          },
+          "format": "text"
+        }
+      }
+    },
+    "ombud_stats.csv|2024/25|systemic_investigations": {
+      "template": "Prior systemic reports: {a} and {b}",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_systemic",
+            "match": "Systemic Investigation Report 2020 Systemic Investigation Report [[v]]"
+          },
+          "format": "source"
+        },
+        "b": {
+          "from": {
+            "extract": "oto_systemic",
+            "match": "Systemic Reports Systemic Investigation Report [[v]] Systemic"
+          },
+          "format": "source"
+        }
+      },
+      "additional_sources": [
+        "oto_systemic_issues"
+      ]
+    },
+    "metrics.csv|gv_oto_contacts|value": {
+      "template": "{a} contacts ({b} queries; {c} formal complaints)",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_totals",
+            "match": "Total Contacts 18 576 [[v]] -16.20%"
+          },
+          "format": "group"
+        },
+        "b": {
+          "from": {
+            "extract": "oto_queries",
+            "match": "Queries 13 729 [[v]] -16.71%"
+          },
+          "format": "group"
+        },
+        "c": {
+          "from": {
+            "extract": "oto_complaints",
+            "match": "Complaints 4 847 [[v]] -14.73%"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|gv_oto_implementation|value": {
+      "template": "{a}% implemented; R{b} million top-10 refunds",
+      "values": {
+        "a": {
+          "from": {
+            "extract": "oto_implementation",
+            "match": "SARS implemented [[v]]%"
+          },
+          "format": "group"
+        },
+        "b": {
+          "from": {
+            "extract": "oto_refunds",
+            "match": "to R[[v]] million"
+          },
+          "format": "group"
+        }
+      }
+    },
+    "metrics.csv|gv_oto_systemic|value": {
+      "template": "eFiling Profile Hijacking investigation: {a}",
+      "values": {
+        "a": {
+          "from": {
+            "op": "translate",
+            "args": [
+              {
+                "extract": "oto_systemic",
+                "match": "[[v]] systemic issues 0 View Open Systemic issues Draft report into alleged e-Filing Hijacking",
+                "text": true
+              }
+            ],
+            "map": {
+              "Open": "ongoing"
+            }
+          },
+          "format": "text"
+        }
+      }
+    },
+    "metrics.csv|en_taxi_revenue|value": {
+      "blank": true
+    },
+    "metrics.csv|en_tobacco_alcohol_standalone|value": {
+      "blank": true
+    },
+    "metrics.csv|en_overall_tax_gap|value": {
+      "blank": true
+    },
+    "metrics.csv|en_criminal_prosecutions|value": {
+      "blank": true
+    },
+    "metrics.csv|hl_x_headline_register|value": {
+      "blank": true
+    }
+  }
+}

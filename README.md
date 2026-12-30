@@ -27,6 +27,17 @@ Keep the SARS Watch SA blocked-names file outside both public repositories, with
 
 Add --checker /path/to/checker.py to run an additional checker with that file passed as --names-file. The check fails if the file is missing or empty, or if a blocked name is found. Pass --blocked-names, or set SARSWATCH_BLOCKED_NAMES, to apply the file during a site build. Include the same names in the private filtering lists used for builds. The pull-request workflow assembles a separate list from a fixture containing only reversed synthetic names, so the fixture itself does not match the whole-repository check.
 
+## Verifying figures against sources
+
+`source-extracts/figures.json` stores short extracts from the pinned official sources, with the source hash and PDF page or web location. Gate 5 rebuilds each recorded figure from these extracts and checks the generated pages. This check runs offline.
+
+To compare the extracts with the original snapshots, keep the snapshots outside the repository, name each file after its source identifier (for example, `sars_2026_revenue.html`), and run:
+
+```bash
+PYTHONPATH=src python3 -m sarswatch.source_evidence --snapshots /path/to/snapshots
+```
+
+
 ## Licence
 
 - Software: [AGPL-3.0](LICENSE).

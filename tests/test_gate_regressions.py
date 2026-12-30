@@ -26,7 +26,7 @@ class GateRegressionTests(unittest.TestCase):
         self.base = Path(self.tmp.name)
         self.repo = self.base / "repo"
         self.repo.mkdir()
-        for name in ("data", "templates"):
+        for name in ("data", "templates", "source-extracts"):
             shutil.copytree(ROOT / name, self.repo / name)
         self.out = target(self.base)
         make_previous(self.out)

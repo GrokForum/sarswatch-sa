@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from sarswatch import names_check
+from sarswatch.source_evidence import load_evidence, normalise as normalise_extract
 from sarswatch.gates import (
     GENERIC_INTERNAL_TERMS,
     load_private_lists,
@@ -519,8 +520,27 @@ def build_site(
         raise ValueError("Shared privacy block SHA-256 does not match the pinned hash")
     shared_privacy_html = shared_privacy_bytes.decode("utf-8")
 
+    evidence = load_evidence(repo_root)
+    evidence_datasets = {
+        "metrics.csv": metrics,
+        "pit_bands.csv": pit_bands,
+        "ombud_stats.csv": ombud_stats,
+    }
     errors: list[str] = []
     errors.extend(gate5_no_invented_numbers(metrics, manifest))
+    for eid, extract in evidence["extracts"].items():
+        excerpt = str(extract.get("text", ""))
+        found = (
+            gate1_privacy(excerpt, private_names=private_names)
+            + gate2_taa_confidentiality(text=excerpt)
+            + gate3_neutrality_and_labels(excerpt)
+            + gate7_public_and_secrets(excerpt, internal_terms=internal_terms)
+        )
+        errors.extend(f"Source extract {eid}: {error}" for error in found)
+    listing = evidence["extracts"].get("media_releases", {}).get("text", "")
+    listed_titles = [normalise_extract(line) for line in listing.splitlines() if line.strip()]
+    if listed_titles != [normalise_extract(row["title"]) for row in sars_releases]:
+        errors.append("Gate 5: media releases do not match the source extract")
     errors.extend(gate6_sources_and_paused_outlets(
         [s["url"] for s in manifest.values()] + [r["url"] for r in sars_releases]
     ))
@@ -865,7 +885,11 @@ def build_site(
         rendered_pages[relative] = rendered
         page_paths[relative] = page_path
 
-    figure_errors = gate5_no_invented_numbers(metrics, manifest, displayed_figures=displayed)
+    figure_errors = gate5_no_invented_numbers(
+        metrics, manifest, displayed_figures=displayed,
+        source_evidence=evidence, evidence_datasets=evidence_datasets,
+    )
+    figure_errors.extend(check_rendered_evidence(rendered_pages, metrics, pit_bands, ombud_stats))
     if figure_errors:
         raise ValueError("Build blocked by validation gates:" + chr(10) + chr(10).join(figure_errors))
 
@@ -905,6 +929,99 @@ def build_site(
     return [out_dir / "assets" / "site.css", out_dir / "robots.txt"] + [
         out_dir / relative for relative in rendered_pages
     ]
+
+
+def check_rendered_evidence(
+    rendered_pages: dict[str, str],
+    metrics: list[dict[str, str]],
+    pit_bands: list[dict[str, str]],
+    ombud_stats: list[dict[str, str]],
+) -> list[str]:
+    """Check that page cells display the figures verified against source extracts."""
+    errors: list[str] = []
+    combined = chr(10).join(rendered_pages.values())
+
+    class Cards(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.cards: dict[str, list[str]] = collections.defaultdict(list)
+            self.capture: str | None = None
+            self.parts: list[str] = []
+            self.heading = ""
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "h2" or (tag == "p" and ("class", "val") in attrs):
+                self.capture = tag
+                self.parts = []
+
+        def handle_endtag(self, tag):
+            if tag == self.capture:
+                value = "".join(self.parts).strip()
+                if tag == "h2":
+                    self.heading = value
+                else:
+                    self.cards[self.heading].append(value)
+                self.capture = None
+
+        def handle_data(self, data):
+            if self.capture:
+                self.parts.append(data)
+
+    for row in metrics:
+        value = (row.get("value") or "").strip()
+        if not value:
+            continue
+        prefix = (
+            f'<td><strong>{esc(row["metric_name"])}</strong><br>'
+            f'<span class="meta">{esc(row["notes"])}</span></td>'
+        )
+        occurrences = combined.count(prefix)
+        if occurrences == 0 or combined.count(prefix + f"<td>{esc(value)}</td>") != occurrences:
+            errors.append(f"Gate 5: displayed value for {row['metric_id']} does not match its source evidence")
+
+    by_id = {row["metric_id"]: row for row in metrics}
+    parser = Cards()
+    parser.feed(rendered_pages.get("index.html", ""))
+    cards = {
+        "Net tax revenue (2025/26)": "tb_net_revenue",
+        "PIT above R1 million": "tb_pit_above_1m",
+        "Large-company CIT share": "tb_cit_concentration",
+        "Compliance programme": "en_compliance_revenue",
+        "Illicit-economy loss": "en_illicit_estimate",
+        "Tax Ombud contacts": "gv_oto_contacts",
+    }
+    for title, mid in cards.items():
+        if parser.cards.get(title) != [(by_id[mid].get("value") or "").strip()]:
+            errors.append(f"Gate 5: home card for {mid} does not match its source evidence")
+
+    def num(value):
+        return f'<td class="num">{esc(value)}</td>'
+
+    for row in pit_bands:
+        expected = f"<td>{esc(row['taxable_bracket'])}</td>" + "".join(
+            num(row[field] if not field.endswith("_pct") else (row[field] or "—"))
+            for field in (
+                "individuals_count", "individuals_pct", "taxable_income_bn",
+                "final_tax_payable_bn", "final_tax_payable_pct",
+            )
+        ) + "</tr>"
+        if rendered_pages.get("tax-base/index.html", "").count(expected) != 1:
+            errors.append(f"Gate 5: displayed personal income tax row {row['taxable_bracket']} does not match its source evidence")
+
+    for row in ombud_stats:
+        rate = row["implementation_rate_pct"]
+        expected = (
+            f"<tr><td>{esc(row['fiscal_year'])}</td>"
+            + num(row["contacts"])
+            + num(row["queries"] or "Not recorded here")
+            + num(row["formal_complaints"])
+            + num(rate + "%" if rate else "Not recorded here")
+            + num("R" + row["top10_refunds_m"] + "m")
+            + f"<td>{esc(row['systemic_investigations'])}</td></tr>"
+        )
+        if rendered_pages.get("governance/index.html", "").count(expected) != 1:
+            errors.append(f"Gate 5: displayed Tax Ombud row {row['fiscal_year']} does not match its source evidence")
+    return errors
 
 
 def main() -> None:
