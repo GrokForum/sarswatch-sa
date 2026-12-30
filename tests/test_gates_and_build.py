@@ -90,7 +90,16 @@ class AdversarialGateTests(unittest.TestCase):
         res_missing = classify_change({}, None)
         self.assertEqual(res_missing["change_class"], "normal_change")
         self.assertFalse(res_missing["auto_publish"])
-        res_timeout = classify_change({}, {"named_persons": []}, timed_out=True)
+        previous = {
+            "value": "12", "period": "2025/26", "definition": "aggregate revenue",
+            "value_status": "actual", "source_id": "s1", "date_checked": "2026-12-28",
+        }
+        cleared = {"refreshable_metrics": ["m1"], "metrics": {"m1": previous}}
+        candidate = {"refreshes": {"m1": dict(previous, value="13", date_checked="2026-12-29")}}
+        res_normal = classify_change(candidate, cleared)
+        self.assertEqual(res_normal["change_class"], "standard_change")
+        self.assertTrue(res_normal["auto_publish"])
+        res_timeout = classify_change(candidate, cleared, timed_out=True)
         self.assertEqual(res_timeout["change_class"], "normal_change")
         self.assertFalse(res_timeout["auto_publish"])
 
