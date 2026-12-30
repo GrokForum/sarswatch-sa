@@ -8,6 +8,7 @@ import re
 import sys
 import tempfile
 import unittest
+from output_support import PREVIOUS_BUILD, make_previous, target
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -90,7 +91,16 @@ class AdversarialGateTests(unittest.TestCase):
         res_missing = classify_change({}, None)
         self.assertEqual(res_missing["change_class"], "normal_change")
         self.assertFalse(res_missing["auto_publish"])
-        res_timeout = classify_change({}, {"named_persons": []}, timed_out=True)
+        previous = {
+            "value": "12", "period": "2025/26", "definition": "aggregate revenue",
+            "value_status": "actual", "source_id": "s1", "date_checked": "2026-12-28",
+        }
+        cleared = {"refreshable_metrics": ["m1"], "metrics": {"m1": previous}}
+        candidate = {"refreshes": {"m1": dict(previous, value="13", date_checked="2026-12-29")}}
+        res_normal = classify_change(candidate, cleared)
+        self.assertEqual(res_normal["change_class"], "standard_change")
+        self.assertTrue(res_normal["auto_publish"])
+        res_timeout = classify_change(candidate, cleared, timed_out=True)
         self.assertEqual(res_timeout["change_class"], "normal_change")
         self.assertFalse(res_timeout["auto_publish"])
 
@@ -280,8 +290,8 @@ class BuildAndStyleTests(unittest.TestCase):
         shared_text = shared_bytes.decode("utf-8")
 
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "site"
-            build_site(REPO_ROOT, out)
+            out = target(tmp)
+            build_site(REPO_ROOT, out, site_repo=out.parent, dev=True)
             self.assertEqual((out / "robots.txt").read_text(), "User-agent: *\nDisallow: /\n")
             html_files = sorted(out.rglob("*.html"))
             self.assertEqual(len(html_files), 10)

@@ -198,5 +198,17 @@ jobs:
         env:
           BUILD_OUT: ${{ runner.temp }}/sarswatch-site-build
         run: |
+          cp tests/fixtures/filtering.json "$RUNNER_TEMP/sarswatch-filtering.json"
+          export SARSWATCH_PRIVATE_LISTS="$RUNNER_TEMP/sarswatch-filtering.json"
           PYTHONPATH=src python3 -m unittest discover -s tests -v
-          PYTHONPATH=src python3 -m sarswatch.build_site --out "$BUILD_OUT"
+          PYTHONPATH=src python3 -m sarswatch.build_site --out build-out
+      - name: Check repository and generated pages for blocked names
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          parts = json.loads(Path("tests/fixtures/blocked-names.json").read_text(encoding="utf-8"))
+          names = [item[::-1] for item in parts]
+          Path(os.environ["RUNNER_TEMP"], "sarswatch-blocked-names.txt").write_text(chr(10).join(names) + chr(10), encoding="utf-8")
+          PY
+          PYTHONPATH=src python3 -m sarswatch.names_check --blocked-names "$RUNNER_TEMP/sarswatch-blocked-names.txt" --site-dir build-out

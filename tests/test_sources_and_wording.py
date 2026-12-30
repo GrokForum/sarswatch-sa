@@ -1,6 +1,7 @@
 import re
 import tempfile
 import unittest
+from output_support import PREVIOUS_BUILD, make_previous, target
 from pathlib import Path
 
 from sarswatch.build_site import build_site
@@ -12,8 +13,8 @@ class SourceAndWordingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        out = Path(cls.tmp.name) / "site"
-        build_site(ROOT, out)
+        out = target(cls.tmp.name)
+        build_site(ROOT, out, site_repo=out.parent, dev=True)
         cls.pages = {p.relative_to(out).as_posix(): p.read_text(encoding="utf-8") for p in out.rglob("*.html")}
         cls.manifest = load_manifest(ROOT / "data" / "sources_manifest.json")
 

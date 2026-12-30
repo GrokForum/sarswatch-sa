@@ -338,6 +338,8 @@ def gate5_no_invented_numbers(
     *,
     displayed_figures: Iterable[dict[str, Any]] = (),
     fuel_check: dict[str, Any] | None = None,
+    source_evidence: dict[str, Any] | None = None,
+    evidence_datasets: dict[str, list[dict[str, str]]] | None = None,
 ) -> list[str]:
     """Gate 5: every figure must be backed by pinned CSV + source SHA-256, with period and status."""
     errors: list[str] = []
@@ -409,6 +411,12 @@ def gate5_no_invented_numbers(
             if item.get("is_estimate") and "estimate" not in (item.get("label") or "").lower():
                 errors.append(f"Gate 5: estimate figure '{val}' is not labelled as an estimate")
 
+    if source_evidence is not None:
+        from sarswatch.source_evidence import check_source_evidence
+        evidence_data = dict(evidence_datasets or {})
+        evidence_data["metrics.csv"] = metric_rows
+        errors.extend(check_source_evidence(source_evidence, evidence_data, manifest_by_id))
+
     if fuel_check is not None:
         reported = float(fuel_check.get("reported_total_cl", 0.0))
         annexure = float(fuel_check.get("annexure1_total_cl", 0.0))
@@ -458,6 +466,18 @@ GENERIC_INTERNAL_TERMS = (
 )
 
 
+DEFAULT_INTERNAL_PATTERNS = (
+    r"(?<!\w)(?:site|review|assistant|automated|author|coding|repository|lead|sister|watcher)s?[\s_-]+bo[t]s?(?!\w)",
+    r"(?<!\w)revi[e]wers?(?:\s+[a-z])?(?!\w)",
+    r"(?<!\w)orchestrat(?:or|ors|ion)(?!\w)",
+    r"(?<!\w)internal[\s_-]+(?:working[\s_-]+)?(?:notes?|reviews?|comments?|discussions?|use)(?!\w)",
+    r"(?<!\w)reviews?[\s_-]+(?:comments?|notes?|feedback|chatter)(?!\w)",
+    r"(?<!\w)(?:agents?|assistants?)[\s_-]+(?:instructions?|notes?|prompts?)(?!\w)",
+    r"(?<!\w)owner(?:'s)?[\s_-]+(?:overrides?|decisions?|approvals?)(?!\w)",
+    r"(?<!\w)(?:approvals?[\s_-]+(?:pending|awaiting)|(?:pending|awaiting)[\s_-]+approval)(?!\w)",
+)
+
+
 def gate7_public_and_secrets(
     text: str,
     *,
@@ -490,6 +510,8 @@ def gate7_public_and_secrets(
         errors.append("Gate 7: internal stage wording detected in public output")
     if found(r"\b(?:RFC|CHG|INC|PRB)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b", re.I):
         errors.append("Gate 7: change identifier detected in public output")
+    if any(found(pattern, re.I) for pattern in DEFAULT_INTERNAL_PATTERNS):
+        errors.append("Gate 7: internal wording detected in public output")
     low_variants = [v.casefold() for v in variants]
     for term in internal_terms:
         t = normalise_text(term).casefold()
@@ -498,22 +520,41 @@ def gate7_public_and_secrets(
     return list(dict.fromkeys(errors))
 
 
-def load_private_lists(repo_root: Path, path: Path | None) -> dict[str, tuple[str, ...]]:
+def load_private_lists(
+    repo_root: Path, path: Path | None, *, required: bool = False
+) -> dict[str, tuple[str, ...]]:
     """Load private filtering lists from a JSON file outside the repository."""
     if path is None:
+        if required:
+            raise ValueError("Private filtering lists are required for this build")
         return {"internal_terms": (), "private_names": ()}
     resolved = path.resolve()
     repo = repo_root.resolve()
     if resolved == repo or repo in resolved.parents:
         raise ValueError("Private filtering lists must be stored outside the repository")
-    data = json.loads(resolved.read_text(encoding="utf-8"))
+    try:
+        text = resolved.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        raise FileNotFoundError("Private filtering lists are missing") from None
+    except (OSError, UnicodeError):
+        raise ValueError("Private filtering lists are unreadable") from None
+    if not text.strip():
+        raise ValueError("Private filtering lists must not be empty")
+    data = json.loads(text)
     if not isinstance(data, dict) or set(data) != {"internal_terms", "private_names"}:
+        if data == {}:
+            raise ValueError("Private filtering lists must not be empty")
         raise ValueError("Private filtering lists have an invalid structure")
     result = {}
     for key in ("internal_terms", "private_names"):
         values = data[key]
-        if not isinstance(values, list) or any(not isinstance(v, str) or not v.strip() for v in values):
+        if not isinstance(values, list) or any(
+            not isinstance(v, str) or not v.strip() or (not normalise_text(v))
+            for v in values
+        ):
             raise ValueError("Private filtering lists must contain non-empty strings")
+        if not values:
+            raise ValueError("Private filtering lists must not be empty")
         result[key] = tuple(values)
     return result
 
