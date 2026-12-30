@@ -360,7 +360,7 @@
         "a": {
           "from": {
             "extract": "pit_share",
-            "match": "contribution share of [[v]]%"
+            "match": "Personal Income Tax (PIT) remains the largest contributor to tax revenue with a contribution share of [[v]]%."
           },
           "format": "group"
         }

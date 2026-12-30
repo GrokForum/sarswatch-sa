@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -48,3 +49,22 @@ class TaxLabelTests(unittest.TestCase):
             self.assertNotIn("% of taxpayers", text, str(path))
             self.assertNotIn("share of taxpayers", text, str(path))
             self.assertNotIn("above-threshold taxpayers", text, str(path))
+
+
+class PersonalIncomeTaxShareTests(unittest.TestCase):
+    def test_share_uses_source_wording(self):
+        phrase = "Personal Income Tax (PIT) remains the largest contributor to tax revenue with a contribution share of 39.5%."
+        row = next(r for r in gates.load_csv(ROOT / "data/metrics.csv") if r["metric_id"] == "tb_pit_share")
+        self.assertEqual(row["metric_name"], "Personal Income Tax share of tax revenue")
+        self.assertEqual(row["definition"], phrase)
+        self.assertEqual(row["notes"], phrase)
+        self.assertEqual(row["value"], "39.5%")
+        evidence = json.loads((ROOT / "source-extracts/figures.json").read_text(encoding="utf-8"))
+        self.assertEqual(evidence["extracts"]["pit_share"]["text"], phrase)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = target(tmp)
+            builder.build_site(ROOT, out, site_repo=out.parent, dev=True)
+            page = (out / "tax-base/index.html").read_text(encoding="utf-8")
+            self.assertIn("<strong>Personal Income Tax share of tax revenue</strong>", page)
+            self.assertIn(phrase, page)
+            self.assertNotIn("Personal Income Tax share of net revenue", page)

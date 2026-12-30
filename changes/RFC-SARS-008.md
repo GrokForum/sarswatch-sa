@@ -2,7 +2,8 @@
 
 **Date:** 30 December 2026 (Africa/Johannesburg).
 **Environment:** DEV.
-**Previous commit:** `ed268342ded553ffe14bd7c79f8ae74f62d4a763` on `main`.
+**Previous commit:** `ed268342ded553ffe14bd7c79f8ae74f62d4a763` on `rfc/sars-002-labels`.
+**Sequence:** This change is second in the sequence, after `rfc/sars-002-labels`, which is based on `main`.
 **Branch:** `rfc/sars-002-data-text`.
 
 ## Purpose
@@ -23,4 +24,4 @@ Run the repository checks and the read-only pull-request workflow, and compare g
 
 ## Rollback
 
-Make a forward revert commit through a pull request, preserving `changes/`. The previous content is at commit `09a27527b836131ff6fc4bb59881e7deebd28522`. Any rollback must never restore deleted or protected X posts.
+Make a forward revert commit through a pull request, preserving `changes/`. The previous content is at commit `ed268342ded553ffe14bd7c79f8ae74f62d4a763`. Any rollback must never restore deleted or protected X posts.

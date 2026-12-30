@@ -129,9 +129,9 @@ class PrivateFilteringTests(unittest.TestCase):
             shutil.copytree(ROOT / name, repo / name)
         path = repo / "data/metrics.csv"
         text = path.read_text(encoding="utf-8")
-        self.assertIn("Largest single revenue contributor.", text)
+        self.assertIn("Personal Income Tax share of tax revenue", text)
         phrase = " ".join(("Internal", "note")) + ": " + " ".join(("pending", "approval"))
-        path.write_text(text.replace("Largest single revenue contributor.", phrase), encoding="utf-8")
+        path.write_text(text.replace("Personal Income Tax share of tax revenue", phrase), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Gate 7"):
             builder.build_site(repo, self.out, dev=True, site_repo=self.out.parent)
         self.assert_preserved()
