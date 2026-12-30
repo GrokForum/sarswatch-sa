@@ -501,7 +501,7 @@ def build_site(
     ch4_url = manifest["treasury_budget_2026_ch4"]["url"]
     tax_base_body = (
         "<h1>Tax base concentration</h1>\n"
-        "<p>Published figures from the 19th Annual 2026 Tax Statistics (18 December 2026) and National Treasury Budget Review 2026, Chapter 4. Taxpayers with taxable income above R1 million were an estimated 7.7% of registered individuals above the tax threshold and an estimated 49.9% of PIT (Budget Review 2026, Table 4.5, 2026/27 estimate).</p>\n"
+        "<p>Published figures from the 19th Annual 2026 Tax Statistics (18 December 2026) and National Treasury Budget Review 2026, Chapter 4. Taxpayers with taxable income above R1 million were an estimated 7.7% of the 8 337 861 registered individuals above the tax threshold and an estimated 49.9% of PIT (Budget Review 2026, Table 4.5, 2026/27 estimate).</p>\n"
         + render_metrics_table(by_pillar["tax_base"], manifest, "Tax base indicators (PIT, CIT and VAT)")
         + "\n<h2>Personal Income Tax brackets (Budget Review 2026, Table 4.5)</h2>\n"
         f'<p class="meta">Period: 2026/27 estimate ({status_badge("estimate")}). Source: <a href="{esc(ch4_url)}" rel="noopener noreferrer">National Treasury Budget Review 2026 (February 2026), Chapter 4, Table 4.5</a>.</p>\n'
@@ -509,7 +509,7 @@ def build_site(
         "<thead><tr>"
         '<th scope="col">Taxable bracket</th>'
         '<th scope="col" class="num">Registered individuals</th>'
-        '<th scope="col" class="num">Share of taxpayers (%)</th>'
+        '<th scope="col" class="num">Share of registered individuals above the tax threshold (%)</th>'
         '<th scope="col" class="num">Taxable income (R bn)</th>'
         '<th scope="col" class="num">Final tax payable (R bn)</th>'
         '<th scope="col" class="num">Share of PIT (%)</th>'

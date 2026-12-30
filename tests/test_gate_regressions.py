@@ -362,7 +362,7 @@ class GateRegressionTests(unittest.TestCase):
     def test_pit_percentage_denominator(self):
         builder.build_site(self.repo, self.out)
         metrics = {r["metric_id"]: r for r in gates.load_csv(self.repo / "data" / "metrics.csv")}
-        phrase = "7.7% of registered individuals above the tax threshold"
+        phrase = "7.7% of the 8 337 861 registered individuals above the tax threshold"
         self.assertIn(phrase, metrics["tb_pit_above_1m"]["notes"])
         text = (self.out / "tax-base" / "index.html").read_text(encoding="utf-8")
         self.assertIn(phrase, text)
