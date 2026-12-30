@@ -25,7 +25,7 @@ Keep the SARS Watch SA blocked-names file outside both public repositories, with
 
     PYTHONPATH=src python3 -m sarswatch.names_check --repo . --blocked-names /path/to/blocked-names.txt --site-dir /path/to/site/public
 
-Add --checker /path/to/checker.py to run an additional checker with that file passed as --names-file. The check fails if the file is missing or empty, or if a blocked name is found. Pass --blocked-names, or set SARSWATCH_BLOCKED_NAMES, to apply the file during a site build. Include the same names in the private filtering lists used for builds. The pull-request workflow checks a separate fixture containing only synthetic names.
+Add --checker /path/to/checker.py to run an additional checker with that file passed as --names-file. The check fails if the file is missing or empty, or if a blocked name is found. Pass --blocked-names, or set SARSWATCH_BLOCKED_NAMES, to apply the file during a site build. Include the same names in the private filtering lists used for builds. The pull-request workflow assembles a separate list from a fixture containing only reversed synthetic names, so the fixture itself does not match the whole-repository check.
 
 ## Licence
 

@@ -1,4 +1,5 @@
 import csv
+import json
 import os
 import shutil
 import subprocess
@@ -9,9 +10,10 @@ from pathlib import Path
 from unittest import mock
 
 from sarswatch import build_site as builder
+from output_support import target
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = ROOT / "tests/fixtures/blocked-names.txt"
+FIXTURE = ROOT / "tests/fixtures/blocked-names.json"
 
 
 class BlockedNamesTests(unittest.TestCase):
@@ -26,9 +28,10 @@ class BlockedNamesTests(unittest.TestCase):
         subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
         self.git("add", "-A")
         self.blocked = self.base / "blocked.txt"
-        shutil.copyfile(FIXTURE, self.blocked)
-        self.name = FIXTURE.read_text(encoding="utf-8").splitlines()[0]
-        self.out = self.base / "out"
+        names = [part[::-1] for part in json.loads(FIXTURE.read_text(encoding="utf-8"))]
+        self.blocked.write_text(chr(10).join(names) + chr(10), encoding="utf-8")
+        self.name = names[0]
+        self.out = target(self.base)
 
     def git(self, *args):
         subprocess.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True)
@@ -45,6 +48,13 @@ class BlockedNamesTests(unittest.TestCase):
         result = self.run_check(self.blocked)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Blocked-names check passed", result.stdout)
+
+    def test_current_repository_passes_with_fixture(self):
+        from sarswatch.names_check import load_blocked_names, scan_repository
+        terms = load_blocked_names(self.blocked, [ROOT])
+        count, errors = scan_repository(ROOT, terms)
+        self.assertGreater(count, 0)
+        self.assertEqual(errors, [])
 
     def test_missing_empty_and_internal_lists_fail(self):
         empty = self.base / "empty.txt"
@@ -108,11 +118,11 @@ class BlockedNamesTests(unittest.TestCase):
 
         with mock.patch.object(builder, "render_page", side_effect=render):
             with self.assertRaisesRegex(ValueError, "Gate 1"):
-                builder.build_site(self.repo, self.out, blocked_names=self.blocked)
+                builder.build_site(self.repo, self.out, site_repo=self.out.parent, blocked_names=self.blocked)
         self.assertFalse(self.out.exists())
         with self.assertRaisesRegex(ValueError, "blocked-names file"):
-            builder.build_site(self.repo, self.out, blocked_names=self.base / "missing.txt")
-        builder.build_site(self.repo, self.out, blocked_names=self.blocked)
+            builder.build_site(self.repo, self.out, site_repo=self.out.parent, blocked_names=self.base / "missing.txt")
+        builder.build_site(self.repo, self.out, site_repo=self.out.parent, blocked_names=self.blocked)
         self.assertTrue((self.out / "index.html").is_file())
 
         releases = self.repo / "data/sars_releases.csv"

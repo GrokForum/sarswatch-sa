@@ -204,5 +204,11 @@ jobs:
           PYTHONPATH=src python3 -m sarswatch.build_site --out build-out
       - name: Check repository and generated pages for blocked names
         run: |
-          cp tests/fixtures/blocked-names.txt "$RUNNER_TEMP/sarswatch-blocked-names.txt"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          parts = json.loads(Path("tests/fixtures/blocked-names.json").read_text(encoding="utf-8"))
+          names = [item[::-1] for item in parts]
+          Path(os.environ["RUNNER_TEMP"], "sarswatch-blocked-names.txt").write_text(chr(10).join(names) + chr(10), encoding="utf-8")
+          PY
           PYTHONPATH=src python3 -m sarswatch.names_check --blocked-names "$RUNNER_TEMP/sarswatch-blocked-names.txt" --site-dir build-out
